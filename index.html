@@ -1,651 +1,463 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abhishek Payezhi Chegattil - Data Engineer & Kubernetes Specialist</title>
-    
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N2LRH3L3P3"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-N2LRH3L3P3');
-    </script>
-    
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abhishek Payezhi Chegattil · data platforms on Kubernetes</title>
+  <meta name="description" content="Abhishek Payezhi Chegattil builds data platforms on Kubernetes from Torino, and maintains Keelson, a GitOps-first Kubeflow distribution.">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-N2LRH3L3P3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-N2LRH3L3P3');
+  </script>
+
+  <script>
+    // set the theme before first paint
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <div class="logo-container">
-                    <svg class="logo-svg" width="40" height="40" viewBox="0 0 40 40">
-                        <!-- Outer circle representing container -->
-                        <circle cx="20" cy="20" r="18" fill="none" stroke="var(--primary-blue)" stroke-width="2"/>
-                        <!-- Inner hexagon representing Kubernetes -->
-                        <polygon points="20,8 28,12 28,20 20,24 12,20 12,12" fill="none" stroke="var(--primary-blue)" stroke-width="1.5"/>
-                        <!-- Center dot -->
-                        <circle cx="20" cy="20" r="3" fill="var(--primary-blue)"/>
-                        <!-- Small dots representing pods -->
-                        <circle cx="20" cy="12" r="1.5" fill="var(--secondary-blue)"/>
-                        <circle cx="28" cy="16" r="1.5" fill="var(--secondary-blue)"/>
-                        <circle cx="28" cy="24" r="1.5" fill="var(--secondary-blue)"/>
-                        <circle cx="20" cy="28" r="1.5" fill="var(--secondary-blue)"/>
-                        <circle cx="12" cy="24" r="1.5" fill="var(--secondary-blue)"/>
-                        <circle cx="12" cy="16" r="1.5" fill="var(--secondary-blue)"/>
-                    </svg>
-                    <span class="logo-text">APC</span>
-                    <span class="beta-label">BETA</span>
-                </div>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#home" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#experience" class="nav-link">Experience</a></li>
-                <li><a href="#projects" class="nav-link">Projects</a></li>
-                <li><a href="#skills" class="nav-link">Skills</a></li>
-                <li><a href="#education" class="nav-link">Education</a></li>
-                <li><a href="#blog" class="nav-link">Blog</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <div class="nav-actions">
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-                    <i class="fas fa-moon" id="theme-icon"></i>
-                </button>
-            </div>
-            <div class="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- drafting crosshair (pointer devices only, see script.js) -->
+  <div class="xh xh-h" aria-hidden="true"></div>
+  <div class="xh xh-v" aria-hidden="true"></div>
+
+  <div class="sheet">
+    <aside class="rail">
+      <div class="rail-inner">
+        <a class="mark" href="#sta-0">A.P.C.</a>
+
+        <svg class="progress-hull" viewBox="0 0 160 44" aria-hidden="true">
+          <defs>
+            <clipPath id="hull-clip">
+              <path d="M4,22 C4,10 20,4 40,4 L118,4 C140,4 156,14 158,22 C156,30 140,40 118,40 L40,40 C20,40 4,34 4,22 Z"/>
+            </clipPath>
+          </defs>
+          <rect class="ph-fill" x="0" y="0" width="0" height="44" clip-path="url(#hull-clip)"/>
+          <path class="ph-line" d="M4,22 C4,10 20,4 40,4 L118,4 C140,4 156,14 158,22 C156,30 140,40 118,40 L40,40 C20,40 4,34 4,22 Z"/>
+          <line class="ph-keel" x1="10" y1="22" x2="152" y2="22"/>
+          <g class="ph-sta">
+            <line x1="22" y1="4" x2="22" y2="40"/><line x1="45" y1="2" x2="45" y2="42"/>
+            <line x1="68" y1="2" x2="68" y2="42"/><line x1="91" y1="2" x2="91" y2="42"/>
+            <line x1="114" y1="2" x2="114" y2="42"/><line x1="137" y1="4" x2="137" y2="40"/>
+          </g>
+        </svg>
+
+        <nav aria-label="Stations">
+          <ol class="stations">
+            <li><a href="#sta-0"><span class="label">Sta 0</span>Title</a></li>
+            <li><a href="#sta-1"><span class="label">Sta 1</span>Keelson</a></li>
+            <li><a href="#sta-2"><span class="label">Sta 2</span>Redesign</a></li>
+            <li><a href="#sta-3"><span class="label">Sta 3</span>Work ledger</a></li>
+            <li><a href="#sta-4"><span class="label">Sta 4</span>Record</a></li>
+            <li><a href="#sta-5"><span class="label">Sta 5</span>Contact</a></li>
+          </ol>
+        </nav>
+
+        <div class="rail-tools">
+          <button class="theme-btn" type="button" data-theme-toggle>Night</button>
+          <button class="theme-btn" type="button" data-help>Keys&nbsp;?</button>
         </div>
-    </nav>
+        <p class="coords label" aria-hidden="true"><span data-x>X 0000</span> <span data-y>Y 0000</span></p>
+      </div>
+    </aside>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="hero-text">
-                    <h1 class="hero-title">
-                        <span class="gradient-text">Abhishek Payezhi Chegattil</span>
-                    </h1>
-                    <h2 class="hero-subtitle">Data Engineer & Kubernetes Specialist</h2>
-                    <p class="hero-description">
-                        Professional AI and Data Engineer specializing in cloud-native solutions, 
-                        Kubernetes orchestration, and large-scale data processing systems.
-                        Based in Torino, Italy.
-                    </p>
-                    <div class="hero-buttons">
-                        <a href="#contact" class="btn-primary">Get In Touch</a>
-                        <a href="#projects" class="btn-secondary">View Projects</a>
-                    </div>
-                    <div class="hero-social">
-                        <a href="https://www.linkedin.com/in/abhishek-payezhi-chegattil" target="_blank" class="social-link">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
-                        <a href="https://github.com/abhishekpcnair" target="_blank" class="social-link">
-                            <i class="fab fa-github"></i>
-                        </a>
-                        <a href="https://gitlab.com/abhishekp.cnair" target="_blank" class="social-link">
-                            <i class="fab fa-gitlab"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="hero-image">
-                    <div class="image-container">
-                        <img src="profile.jpg" alt="Abhishek Payezhi Chegattil" class="profile-img">
-                        <div class="kubernetes-badge">
-                            <i class="fas fa-dharmachakra"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <main id="main">
+
+      <!-- ================= STA 0 · TITLE ================= -->
+      <section class="station title" id="sta-0" aria-labelledby="t-name">
+        <span class="sta-tag label">Sta 0 · General arrangement</span>
+
+        <h1 class="name" id="t-name">
+          <span>Abhishek</span>
+          <span class="thin">Payezhi Chegattil</span>
+        </h1>
+
+        <div class="title-grid">
+          <div>
+            <p class="lede">
+              I build data platforms on Kubernetes and then keep them running.
+              Since 2022 I have done that from Torino, for clients in telecom, energy,
+              space and rail: observability, data lakes, ML platforms and LLM serving.
+            </p>
+            <p>
+              On the side I maintain <a href="#sta-1">Keelson</a>, which installs Kubeflow
+              from the upstream manifests through ArgoCD, without forking them.
+            </p>
+          </div>
+          <figure class="fig">
+            <img src="profile.jpg" alt="Portrait of Abhishek Payezhi Chegattil" width="176" height="220">
+            <figcaption class="label">Fig. 1 · Torino</figcaption>
+          </figure>
         </div>
-    </section>
 
-    <!-- About Section -->
-    <section id="about" class="about">
-        <div class="container">
-            <h2 class="section-title">About Me</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>
-                        I'm a passionate Data Engineer with expertise in building scalable, cloud-native solutions. 
-                        Currently working as a Professional AI and Data Engineer, I specialize in Kubernetes 
-                        orchestration, advanced data processing, and machine learning deployments.
-                    </p>
-                    <p>
-                        My experience spans across various industries, from energy to space technology, 
-                        where I've successfully led engineering teams and implemented cutting-edge solutions 
-                        involving Large Language Models, data pipelines, and monitoring systems.
-                    </p>
-                    <div class="about-stats">
-                        <div class="stat">
-                            <span class="stat-number">5+</span>
-                            <span class="stat-label">Years Experience</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">10+</span>
-                            <span class="stat-label">Major Projects</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">3</span>
-                            <span class="stat-label">Certifications</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="hull" aria-label="Hull profile. Each station line links to a section.">
+          <svg viewBox="0 0 1000 190" role="group">
+            <line class="wl" x1="0" y1="104" x2="1000" y2="104"/>
+            <text x="2" y="98">DWL</text>
+            <path class="line draw" pathLength="1"
+                  d="M40,44 Q500,66 958,30 C950,86 912,140 842,148 L150,148 C92,148 58,112 40,44 Z"/>
+            <path class="line draw thin" pathLength="1" d="M70,74 Q500,92 930,64"/>
+            <path class="keelson draw" pathLength="1" d="M160,136 L830,136"/>
+            <text class="note" x="470" y="128">KEELSON</text>
+
+            <a href="#sta-0"><line class="sta-line" x1="150" y1="16" x2="150" y2="166"/><text x="150" y="182" text-anchor="middle">Sta 0</text></a>
+            <a href="#sta-1"><line class="sta-line" x1="290" y1="16" x2="290" y2="166"/><text x="290" y="182" text-anchor="middle">Sta 1</text></a>
+            <a href="#sta-2"><line class="sta-line" x1="430" y1="16" x2="430" y2="166"/><text x="430" y="182" text-anchor="middle">Sta 2</text></a>
+            <a href="#sta-3"><line class="sta-line" x1="570" y1="16" x2="570" y2="166"/><text x="570" y="182" text-anchor="middle">Sta 3</text></a>
+            <a href="#sta-4"><line class="sta-line" x1="710" y1="16" x2="710" y2="166"/><text x="710" y="182" text-anchor="middle">Sta 4</text></a>
+            <a href="#sta-5"><line class="sta-line" x1="850" y1="16" x2="850" y2="166"/><text x="850" y="182" text-anchor="middle">Sta 5</text></a>
+          </svg>
+          <p class="label hull-cap">A keelson is the beam fastened on top of the keel to stiffen it. Nobody sees it, and the hull depends on it.</p>
         </div>
-    </section>
 
-    <!-- Experience Section -->
-    <section id="experience" class="experience">
-        <div class="container">
-            <h2 class="section-title">Professional Experience</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h3 class="timeline-title">Professional AI and Data Engineer</h3>
-                        <h4 class="timeline-company">Engineering Consultancy</h4>
-                        <p class="timeline-period">September 2022 - Present | Torino, Italy</p>
-                        <p class="timeline-summary">
-                            Leading advanced data engineering projects across EU, from LLM deployments to 
-                            Kubernetes orchestration, with focus on scalable cloud-native solutions.
-                        </p>
-                        <div class="timeline-actions">
-                            <a href="experience/current-role.html" class="btn-detail">
-                                <i class="fas fa-arrow-right"></i>
-                                Read Detailed Experience
-                            </a>
-                        </div>
-                        <div class="timeline-tech">
-                            <span class="tech-tag">Grafana</span>
-                            <span class="tech-tag">PySpark</span>
-                            <span class="tech-tag">Kubernetes</span>
-                            <span class="tech-tag">BentoML</span>
-                            <span class="tech-tag">VLLM</span>
-                            <span class="tech-tag">Langchain</span>
-                            <span class="tech-tag">DataLake</span>
-                            <span class="tech-tag">Prometheus</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h3 class="timeline-title">Research Intern</h3>
-                        <h4 class="timeline-company">HIIS | Consiglio nazionale delle ricerche</h4>
-                        <p class="timeline-period">May 2020 - January 2021 | Rome, Italy</p>
-                        <p class="timeline-summary">
-                            Conducted research on predicting user actions through behavioral analysis, 
-                            developing algorithms for mobile interaction prediction systems.
-                        </p>
-                        <div class="timeline-actions">
-                            <a href="experience/research-intern.html" class="btn-detail">
-                                <i class="fas fa-arrow-right"></i>
-                                Read Detailed Experience
-                            </a>
-                        </div>
-                        <div class="timeline-tech">
-                            <span class="tech-tag">Python</span>
-                            <span class="tech-tag">Pandas</span>
-                            <span class="tech-tag">Regex</span>
-                            <span class="tech-tag">Android</span>
-                            <span class="tech-tag">Java</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h3 class="timeline-title">Data Analyst and Backend Developer</h3>
-                        <h4 class="timeline-company">Eternl ResilientTech Pvt Ltd</h4>
-                        <p class="timeline-period">September 2017 - January 2020 | Bangalore, India</p>
-                        <p class="timeline-summary">
-                            Built IoT automation systems achieving 27% energy reduction, designed cloud infrastructure, 
-                            and developed machine learning models for crude oil price prediction.
-                        </p>
-                        <div class="timeline-actions">
-                            <a href="experience/data-analyst.html" class="btn-detail">
-                                <i class="fas fa-arrow-right"></i>
-                                Read Detailed Experience
-                            </a>
-                        </div>
-                        <div class="timeline-tech">
-                            <span class="tech-tag">Flask</span>
-                            <span class="tech-tag">Python</span>
-                            <span class="tech-tag">Airflow</span>
-                            <span class="tech-tag">Docker</span>
-                            <span class="tech-tag">MongoDB</span>
-                            <span class="tech-tag">Apache Kafka</span>
-                            <span class="tech-tag">REST API</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="facts">
+          <span class="label">AI &amp; Data Engineer</span>
+          <span class="label">Torino, Italy</span>
+          <span class="label">KCNA certified</span>
+          <a href="https://github.com/abhishekpcnair" target="_blank" rel="noopener"><span class="label">GitHub ↗</span></a>
+          <a href="https://www.linkedin.com/in/abhishek-payezhi-chegattil" target="_blank" rel="noopener"><span class="label">LinkedIn ↗</span></a>
         </div>
-    </section>
+      </section>
 
-    <!-- Projects Section -->
-    <section id="projects" class="projects">
-        <div class="container">
-            <h2 class="section-title">Key Projects</h2>
-            <div class="projects-grid">
-                <div class="project-card featured">
-                    <div class="project-header">
-                        <i class="fab fa-github"></i>
-                        <h3>Pod Reaper (Podr) 💀</h3>
-                        <a href="https://github.com/abhishekpcnair/Podr" target="_blank" class="project-link">
-                            <i class="fas fa-external-link-alt"></i>
-                        </a>
-                    </div>
-                    <p class="project-description">
-                        A powerful CLI tool for Kubernetes cluster cleanup. Automatically finds and deletes pods 
-                        and jobs in specific states (Succeeded, Failed, Error). Features dry-run mode, namespace 
-                        flexibility, and CronJob generation for automated cluster hygiene.
-                    </p>
-                    <div class="project-stats">
-                        <span><i class="fas fa-star"></i> 1</span>
-                        <span><i class="fas fa-code-branch"></i> 0</span>
-                        <span><i class="fas fa-download"></i> PyPI</span>
-                    </div>
-                    <div class="project-tech">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Kubernetes</span>
-                        <span class="tech-tag">CLI</span>
-                        <span class="tech-tag">PyTest</span>
-                        <span class="tech-tag">GitOps</span>
-                    </div>
-                </div>
+      <!-- ================= STA 1 · KEELSON ================= -->
+      <section class="station" id="sta-1" aria-labelledby="k-h">
+        <span class="sta-tag label">Sta 1 · Open source · pinned</span>
+        <div class="keelson-block">
+          <div class="station-head">
+            <h2 id="k-h">Keelson</h2>
+            <span class="label mono-tag">Apache-2.0 · Kubeflow 26.10.0</span>
+          </div>
+          <p class="pitch">
+            GitOps-first Kubeflow. You write one <code>values.yaml</code>, a JSON schema checks it,
+            one Helm chart turns it into ArgoCD Applications, and ArgoCD installs the official
+            upstream manifests at a pinned release. No forked templates, no forked images.
+          </p>
 
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-file-pdf"></i>
-                        <h3>Document Processing System</h3>
-                    </div>
-                    <p class="project-description">
-                        Recovered data from archived PDFs using AWS Textract and displayed them in a web application 
-                        with Flask and Jinja templating.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">AWS Textract</span>
-                        <span class="tech-tag">Flask</span>
-                        <span class="tech-tag">Jinja</span>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-chart-line"></i>
-                        <h3>Production Monitoring Dashboard</h3>
-                    </div>
-                    <p class="project-description">
-                        Integrated Keycloak with Grafana for SSO Authentication and created monitoring dashboards 
-                        to view critical data for production line monitoring. Led a team of 4 engineers.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">Grafana</span>
-                        <span class="tech-tag">Keycloak</span>
-                        <span class="tech-tag">PostgreSQL</span>
-                        <span class="tech-tag">SSO</span>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-rocket"></i>
-                        <h3>Data Engineering Platform</h3>
-                    </div>
-                    <p class="project-description">
-                        Created a platform for engineers to use various tools like Dask, Spark and Zeppelin. 
-                        Deployed the entire platform using Kubernetes orchestration.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">Kubernetes</span>
-                        <span class="tech-tag">Apache Spark</span>
-                        <span class="tech-tag">Dask</span>
-                        <span class="tech-tag">Zeppelin</span>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-robot"></i>
-                        <h3>AI Chatbot with RAG</h3>
-                    </div>
-                    <p class="project-description">
-                        Deployed Large Language Models using BentoML and created a chatbot with RAG to answer 
-                        queries about technical specifications of housing appliances.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">BentoML</span>
-                        <span class="tech-tag">Langchain</span>
-                        <span class="tech-tag">LLM</span>
-                        <span class="tech-tag">VLLM</span>
-                        <span class="tech-tag">RAG</span>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-database"></i>
-                        <h3>ETL Pipeline & Monitoring</h3>
-                    </div>
-                    <p class="project-description">
-                        Created ETL pipeline to sync data to warehouse and built dashboards with provisions 
-                        to view logs of the ETL in a web application.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">Django</span>
-                        <span class="tech-tag">PostgreSQL</span>
-                        <span class="tech-tag">DynamoDB</span>
-                        <span class="tech-tag">SQLAlchemy</span>
-                        <span class="tech-tag">AWS EC2</span>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-header">
-                        <i class="fas fa-cogs"></i>
-                        <h3>Data SDK Development</h3>
-                    </div>
-                    <p class="project-description">
-                        Created custom SDK to retrieve and process data from MinIO and Trino for efficient 
-                        data access and manipulation.
-                    </p>
-                    <div class="project-tech">
-                        <span class="tech-tag">Python SDK</span>
-                        <span class="tech-tag">MinIO</span>
-                        <span class="tech-tag">Trino</span>
-                        <span class="tech-tag">Data Processing</span>
-                    </div>
-                </div>
+          <div class="render" data-render>
+            <div class="render-pane">
+              <div class="pane-head"><span class="label">values.yaml</span><span class="label">click a flag</span></div>
+              <div class="yaml" data-yaml></div>
             </div>
-        </div>
-    </section>
-
-    <!-- Skills Section -->
-    <section id="skills" class="skills">
-        <div class="container">
-            <h2 class="section-title">Technical Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-code"></i>
-                        Programming Languages
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Python</span>
-                        <span class="skill-tag">Java</span>
-                        <span class="skill-tag">PHP</span>
-                        <span class="skill-tag">JavaScript</span>
-                        <span class="skill-tag">CSS</span>
-                        <span class="skill-tag">jQuery</span>
-                    </div>
-                </div>
-
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-layer-group"></i>
-                        Frameworks & Tools
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Apache Spark</span>
-                        <span class="skill-tag">Flask</span>
-                        <span class="skill-tag">FastAPI</span>
-                        <span class="skill-tag">Django</span>
-                        <span class="skill-tag">Angular 4</span>
-                        <span class="skill-tag">CodeIgniter</span>
-                    </div>
-                </div>
-
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-database"></i>
-                        Databases
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">MongoDB</span>
-                        <span class="skill-tag">MySQL</span>
-                        <span class="skill-tag">PostgreSQL</span>
-                        <span class="skill-tag">CrateDB</span>
-                        <span class="skill-tag">Trino</span>
-                    </div>
-                </div>
-
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-cloud"></i>
-                        Cloud & DevOps
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Kubernetes</span>
-                        <span class="skill-tag">Docker</span>
-                        <span class="skill-tag">AWS</span>
-                        <span class="skill-tag">Apache Kafka</span>
-                        <span class="skill-tag">Nginx</span>
-                        <span class="skill-tag">OpenStack</span>
-                        <span class="skill-tag">Git</span>
-                    </div>
-                </div>
-
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-brain"></i>
-                        AI/ML Libraries
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Pandas</span>
-                        <span class="skill-tag">PyTorch</span>
-                        <span class="skill-tag">PySpark</span>
-                        <span class="skill-tag">SciPy</span>
-                        <span class="skill-tag">Matplotlib</span>
-                        <span class="skill-tag">Seaborn</span>
-                    </div>
-                </div>
-
-                <div class="skill-category">
-                    <h3 class="skill-category-title">
-                        <i class="fas fa-desktop"></i>
-                        Operating Systems
-                    </h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">macOS</span>
-                        <span class="skill-tag">Ubuntu</span>
-                        <span class="skill-tag">Debian</span>
-                        <span class="skill-tag">Manjaro</span>
-                        <span class="skill-tag">Windows</span>
-                    </div>
-                </div>
+            <div class="render-pane">
+              <div class="pane-head">
+                <span class="label">Rendered ArgoCD Applications · <span data-app-count>0</span></span>
+                <button class="sync-btn" type="button" data-sync>▶ Replay sync waves</button>
+              </div>
+              <ol class="apps" data-apps aria-live="polite"></ol>
+              <p class="render-error" data-error role="alert" hidden></p>
             </div>
+          </div>
+          <p class="render-note">
+            The module names, sync waves, namespaces and dependency rules are copied from
+            <code>charts/keelson/modules/</code>. The error text is the chart engine's own.
+            Left out to keep it short: profiles, TLS and per-profile MLflow, which depend on other values.
+            The sync replay shows the order ArgoCD works in. It is not a live cluster.
+          </p>
+
+          <div class="releases" aria-label="Release history">
+            <div class="label">Releases · Nov to Dec 2026</div>
+            <svg data-releases viewBox="0 0 1000 120" role="img" aria-label="Design doc on 22 November 2026; v0.1.0-alpha.1 on 27 November; v0.1.0, v0.2.0, v0.3.0 and v0.4.0 on 1 December; v0.4.1 on 2 December; v0.4.2 on 7 December; v0.5.0 pending, release commit on 8 December."></svg>
+          </div>
+
+          <div class="three">
+            <div><span class="label">Signed</span><p>Charts are signed with cosign and pushed to an OCI registry.</p></div>
+            <div><span class="label">Provenance</span><p>SLSA build provenance on every release, with SBOMs attached from v0.4.1.</p></div>
+            <div><span class="label">Tested on Kind</span><p>Every push to <code>main</code> installs it on Kind and runs upstream's pipeline test.</p></div>
+          </div>
+
+          <div class="links-row">
+            <a href="https://github.com/abhishekpcnair/keelson" target="_blank" rel="noopener">Repository ↗</a>
+            <a href="https://abhishekpcnair.github.io/keelson/" target="_blank" rel="noopener">Docs ↗</a>
+            <a href="https://abhishekpcnair.github.io/keelson/verification/" target="_blank" rel="noopener">Verification ledger ↗</a>
+            <a href="https://github.com/abhishekpcnair/keelson/blob/main/docs/design/0001-architecture.md" target="_blank" rel="noopener">Design doc ↗</a>
+          </div>
+
+          <p class="aside-line">
+            Also: <a href="https://github.com/abhishekpcnair/Podr" target="_blank" rel="noopener">Podr</a>,
+            a small CLI that deletes Kubernetes pods and jobs left in <code>Succeeded</code>, <code>Failed</code>
+            or <code>Error</code>, with a dry-run mode and a CronJob generator.
+          </p>
         </div>
-    </section>
+      </section>
 
-    <!-- Education Section -->
-    <section id="education" class="education">
-        <div class="container">
-            <h2 class="section-title">Education & Certifications</h2>
-            <div class="education-grid">
-                <div class="education-card">
-                    <div class="education-header">
-                        <i class="fas fa-graduation-cap"></i>
-                        <div>
-                            <h3>Master's in Computer Science</h3>
-                            <h4>University of Trento</h4>
-                            <p class="education-period">2018 - 2021 | Trento, Italy</p>
-                        </div>
-                    </div>
-                    <div class="education-description">
-                        <p><strong>Key Courses:</strong> Machine Learning, Deep Learning, Big Data and Social Networks, 
-                        Fog and Cloud Computing, Data Mining, Web Architectures, Requirement Engineering.</p>
-                        <ul>
-                            <li>Developed a consonant and vowel classifier using VGG-16 Neural Network with PyTorch</li>
-                            <li>Comprehensive requirement study on the need of Adaptive Intelligent User Interface</li>
-                            <li>Service automation using OpenStack cloud computing platform</li>
-                        </ul>
-                    </div>
-                </div>
+      <!-- ================= STA 2 · REDESIGN ================= -->
+      <section class="station" id="sta-2" aria-labelledby="r-h">
+        <span class="sta-tag label">Sta 2 · Telecom client · 2023–24</span>
+        <div class="station-head">
+          <h2 id="r-h">Taking Thanos out</h2>
+          <div class="switch" role="radiogroup" aria-label="Architecture state">
+            <label><input type="radio" name="arch" value="before" checked><span>Before · 5 services</span></label>
+            <label><input type="radio" name="arch" value="after"><span>After · 2 services</span></label>
+          </div>
+        </div>
+        <p>
+          The client needed telemetry from hundreds of clusters, on bare metal and on AWS and GCP,
+          stored where data scientists could use it. We started with Prometheus and Thanos.
+          The Thanos services needed so much care that I ended up watching the observability
+          platform itself. We replaced Thanos with CrateDB and went from five services to two.
+          Click a box to see what it did.
+        </p>
 
-                <div class="certifications">
-                    <h3 class="certifications-title">
-                        <i class="fas fa-certificate"></i>
-                        Professional Certifications
-                    </h3>
-                    <div class="cert-grid">
-                        <div class="cert-card">
-                            <div class="cert-icon">
-                                <i class="fas fa-dharmachakra"></i>
-                            </div>
-                            <div class="cert-content">
-                                <h4>KCNA - Kubernetes Cloud Native Associate</h4>
-                                <p>November 2024</p>
-                            </div>
-                        </div>
-                        <div class="cert-card">
-                            <div class="cert-icon">
-                                <i class="fas fa-server"></i>
-                            </div>
-                            <div class="cert-content">
-                                <h4>SUSE Technical Sales Specialist - SUSE Rancher</h4>
-                                <p>March 2024</p>
-                            </div>
-                        </div>
-                        <div class="cert-card">
-                            <div class="cert-icon">
-                                <i class="fas fa-language"></i>
-                            </div>
-                            <div class="cert-content">
-                                <h4>Italiano A2</h4>
-                                <p>August 2023 - Università per Stranieri di Siena</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="plan-wrap" data-plan data-state="before">
+          <div class="plan">
+            <div class="col">
+              <span class="label">Collect</span>
+              <button class="node" type="button" data-node="clusters">Clusters<small>hundreds · bare metal, AWS, GCP</small></button>
+              <button class="node" type="button" data-node="prometheus">Prometheus<small>per cluster</small></button>
             </div>
-        </div>
-    </section>
-
-    <!-- Blog Section -->
-    <section id="blog" class="blog">
-        <div class="container">
-            <h2 class="section-title">Latest from LinkedIn, Medium & Dev.to</h2>
-            <div class="blog-grid">
-                <div class="blog-section">
-                    <h3 class="blog-section-title">
-                        <i class="fab fa-linkedin"></i>
-                        LinkedIn Posts
-                    </h3>
-                    <div id="linkedin-posts" class="posts-container">
-                        <div class="loading">Loading latest LinkedIn posts...</div>
-                    </div>
-                </div>
-                <div class="blog-section">
-                    <h3 class="blog-section-title">
-                        <i class="fab fa-medium"></i>
-                        Medium Articles
-                    </h3>
-                    <div id="medium-articles" class="posts-container">
-                        <div class="loading">Loading latest Medium articles...</div>
-                    </div>
-                </div>
-                <div class="blog-section">
-                    <h3 class="blog-section-title">
-                        <i class="fab fa-dev"></i>
-                        Dev.to Stories
-                    </h3>
-                    <div id="devto-articles" class="posts-container">
-                        <div class="loading">Loading latest Dev.to stories...</div>
-                    </div>
-                </div>
+            <div class="arrow" aria-hidden="true"><span class="flow"></span></div>
+            <div class="col">
+              <span class="label">Store</span>
+              <div class="group" data-group="thanos">
+                <span class="label"><span>Thanos</span><span>5 services</span></span>
+                <button class="node" type="button" data-node="querier" data-only="before">Querier</button>
+                <button class="node" type="button" data-node="gateway" data-only="before">Store gateway</button>
+                <button class="node" type="button" data-node="compactor" data-only="before">Compactor</button>
+                <button class="node" type="button" data-node="remote" data-only="before">Remote read<small>a list of every cluster IP</small></button>
+              </div>
+              <div class="group" data-group="crate">
+                <span class="label"><span>CrateDB</span><span>2 services, HA</span></span>
+                <button class="node" type="button" data-node="cratedb" data-only="after">CrateDB<small>time series in SQL</small></button>
+              </div>
+              <button class="node" type="button" data-node="minio">MinIO<small data-minio-sub>TSDB blocks</small></button>
             </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2 class="section-title">Get In Touch</h2>
-            <div class="contact-content">
-                <div class="contact-info">
-                    <h3>Let's Connect</h3>
-                    <p>I'm always open to discussing new opportunities, interesting projects, or just having a conversation about technology and data engineering.</p>
-                    
-                    <div class="contact-details">
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span>+39 3494913139</span>
-                        </div>
-                        <div class="contact-item">
-                            <i class="fas fa-envelope"></i>
-                            <span>abhishekp.cnair@gmail.com</span>
-                        </div>
-                        <div class="contact-item">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <span>Torino, Italy</span>
-                        </div>
-                    </div>
-
-                    <div class="contact-social">
-                        <a href="https://www.linkedin.com/in/abhishek-payezhi-chegattil" target="_blank" class="social-link">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
-                        <a href="https://github.com/abhishekpcnair" target="_blank" class="social-link">
-                            <i class="fab fa-github"></i>
-                        </a>
-                        <a href="https://gitlab.com/abhishekp.cnair" target="_blank" class="social-link">
-                            <i class="fab fa-gitlab"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="contact-form">
-                    <form id="contact-form">
-                        <div class="form-group">
-                            <input type="text" id="name" name="name" required>
-                            <label for="name">Your Name</label>
-                        </div>
-                        <div class="form-group">
-                            <input type="email" id="email" name="email" required>
-                            <label for="email">Your Email</label>
-                        </div>
-                        <div class="form-group">
-                            <input type="text" id="subject" name="subject" required>
-                            <label for="subject">Subject</label>
-                        </div>
-                        <div class="form-group">
-                            <textarea id="message" name="message" rows="5" required></textarea>
-                            <label for="message">Your Message</label>
-                        </div>
-                        <button type="submit" class="btn-primary">Send Message</button>
-                    </form>
-                </div>
+            <div class="arrow" aria-hidden="true"><span class="flow"></span></div>
+            <div class="col">
+              <span class="label">Use</span>
+              <button class="node" type="button" data-node="grafana">Grafana<small>Keycloak SSO</small></button>
+              <button class="node" type="button" data-node="kubeflow">Kubeflow<small>DeployKF</small></button>
+              <button class="node" type="button" data-node="trino">Trino<small>data lake queries</small></button>
             </div>
+          </div>
+          <div class="plan-panel" aria-live="polite" data-panel>
+            <span class="label" data-panel-kicker>Select a component</span>
+            <h3 data-panel-title>Five services to two</h3>
+            <p data-panel-body>Switch between the two states, then click any box. Removed parts are struck through.</p>
+            <p class="verdict" data-panel-verdict></p>
+          </div>
         </div>
-    </section>
+        <p class="plan-foot"><a href="experience/observability-design.html">Read the full design and its trade-offs, sheet 3 →</a></p>
+      </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <p>&copy; 2024 Abhishek Payezhi Chegattil. All rights reserved.</p>
-                <div class="footer-links">
-                    <a href="#home">Home</a>
-                    <a href="#about">About</a>
-                    <a href="#experience">Experience</a>
-                    <a href="#contact">Contact</a>
-                </div>
-            </div>
+      <!-- ================= STA 3 · LEDGER ================= -->
+      <section class="station" id="sta-3" aria-labelledby="l-h">
+        <span class="sta-tag label">Sta 3 · Everything, with evidence</span>
+        <div class="station-head">
+          <h2 id="l-h">Work ledger</h2>
+          <span class="label"><span data-ledger-count></span></span>
         </div>
-    </footer>
+        <p>
+          Every line comes with its evidence. Client work is named by sector only. Pick a
+          technology to see where it shows up. CrateDB, for example, appears in Bangalore
+          in 2017 and again at the telecom client six years later.
+        </p>
 
-    <script src="script.js"></script>
+        <div class="thread" aria-hidden="true">
+          <svg data-thread viewBox="0 0 1000 150"></svg>
+        </div>
+
+        <ul class="filters" data-filters aria-label="Filter by technology"></ul>
+
+        <div class="table-wrap">
+          <table data-ledger>
+            <caption class="label">Projects, newest first</caption>
+            <thead>
+              <tr><th scope="col">When</th><th scope="col">Where</th><th scope="col">What I did</th><th scope="col">Stack</th><th scope="col">Evidence</th></tr>
+            </thead>
+            <tbody>
+              <tr data-era="oss" data-stack="Helm|ArgoCD|Kubeflow|Kubernetes|Istio">
+                <td class="y">2026</td><td class="sector">Open source</td>
+                <td>Keelson: one values file and one Helm chart that install upstream Kubeflow through ArgoCD.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark public" href="https://github.com/abhishekpcnair/keelson" target="_blank" rel="noopener"><span>Public</span></a></td>
+              </tr>
+              <tr data-era="oss" data-stack="Python|Kubernetes">
+                <td class="y">2025</td><td class="sector">Open source</td>
+                <td>Podr: a CLI that cleans up finished and failed pods and jobs.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark public" href="https://github.com/abhishekpcnair/Podr" target="_blank" rel="noopener"><span>Public</span></a></td>
+              </tr>
+              <tr data-era="torino" data-stack="Prometheus|CrateDB|Grafana|Keycloak|Kubeflow|MinIO|Trino|ArgoCD|Istio|Kubernetes">
+                <td class="y">2023–24</td><td class="sector">Telecom</td>
+                <td>Designed and ran a multi-cluster observability platform. Replaced Thanos with CrateDB: five services became two.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark written" href="experience/observability-design.html"><span>Written up</span></a></td>
+              </tr>
+              <tr data-era="torino" data-stack="Grafana|Keycloak|PostgreSQL">
+                <td class="y">2022–</td><td class="sector">Offshore</td>
+                <td>Grafana dashboards for production lines on vessels, with Keycloak SSO. Led four engineers.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="Kubernetes|Spark|Dask|Zeppelin">
+                <td class="y">2022–</td><td class="sector">Space</td>
+                <td>A platform where engineers get Dask, Spark and Zeppelin, deployed on Kubernetes.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="BentoML|vLLM|LangChain|Python">
+                <td class="y">2022–</td><td class="sector">Appliances</td>
+                <td>Served an LLM with BentoML and vLLM, and built a RAG chatbot that answers questions about appliance specifications.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="Python|MinIO|Trino">
+                <td class="y">2022–</td><td class="sector">Rail</td>
+                <td>A Python SDK for reading data from MinIO and Trino.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="Django|PostgreSQL|DynamoDB|SQLAlchemy|AWS">
+                <td class="y">2022–</td><td class="sector">Grid operator</td>
+                <td>An ETL pipeline into the warehouse, plus a web app to read the ETL logs.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="AWS Textract|Flask|Jinja|Python">
+                <td class="y">2022–</td><td class="sector">Energy</td>
+                <td>Pulled data out of archived PDFs with Textract and showed it in a Flask app.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="torino" data-stack="Python">
+                <td class="y">2022–</td><td class="sector">Energy</td>
+                <td>Worked with the client's engineers to parallelise a slow algorithm with multiprocessing and threads.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark sector">Sector only</span></td>
+              </tr>
+              <tr data-era="rome" data-stack="Python|Pandas|Android|Java">
+                <td class="y">2020–21</td><td class="sector">CNR, Rome</td>
+                <td>Research on predicting what people do next on their phone from daily use. Designed and ran the user study.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark written" href="experience/research-intern.html"><span>Written up</span></a></td>
+              </tr>
+              <tr data-era="trento" data-stack="PyTorch|Python">
+                <td class="y">2018–21</td><td class="sector">Univ. Trento</td>
+                <td>A consonant and vowel classifier built on VGG-16.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark cv">Coursework</span></td>
+              </tr>
+              <tr data-era="trento" data-stack="OpenStack">
+                <td class="y">2018–21</td><td class="sector">Univ. Trento</td>
+                <td>Service automation on OpenStack.</td>
+                <td class="stack"></td>
+                <td class="ev"><span class="ev-mark cv">Coursework</span></td>
+              </tr>
+              <tr data-era="bangalore" data-stack="Python|Flask|Kafka|CrateDB|MongoDB|Airflow|Celery">
+                <td class="y">2017–20</td><td class="sector">Energy · IoT</td>
+                <td>IoT automation that cut a fuel station's energy use by 27%, plus analysis of energy-meter data to find anomalies.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark written" href="experience/data-analyst.html"><span>Written up</span></a></td>
+              </tr>
+              <tr data-era="bangalore" data-stack="AWS|Nginx|Docker|Flask">
+                <td class="y">2017–20</td><td class="sector">Energy · IoT</td>
+                <td>Designed the AWS setup for user traffic and led the front-end team through the API integration.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark written" href="experience/data-analyst.html"><span>Written up</span></a></td>
+              </tr>
+              <tr data-era="bangalore" data-stack="Python">
+                <td class="y">2017–20</td><td class="sector">Energy · IoT</td>
+                <td>An internal study on predicting crude oil prices with linear and Gaussian models.</td>
+                <td class="stack"></td>
+                <td class="ev"><a class="ev-mark written" href="experience/data-analyst.html"><span>Written up</span></a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span><span class="ev-mark public">Public</span> code you can read</span>
+          <span><span class="ev-mark written">Written up</span> a longer sheet on this site</span>
+          <span><span class="ev-mark sector">Sector only</span> client work, under NDA</span>
+          <span><span class="ev-mark cv">Coursework</span> MSc projects</span>
+        </div>
+      </section>
+
+      <!-- ================= STA 4 · RECORD ================= -->
+      <section class="station record" id="sta-4" aria-labelledby="rec-h">
+        <span class="sta-tag label">Sta 4 · Record</span>
+        <h2 id="rec-h">Record</h2>
+
+        <h3>Work</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>2022 – now</td><td>Torino</td><td>AI &amp; Data Engineer at an engineering consultancy. <a href="experience/current-role.html">Sheet 2</a></td></tr>
+              <tr><td>2020 – 2021</td><td>Rome</td><td>Research intern, HIIS lab, Consiglio Nazionale delle Ricerche. <a href="experience/research-intern.html">Sheet 4</a></td></tr>
+              <tr><td>2017 – 2020</td><td>Bangalore</td><td>Data analyst and backend developer, Eternl ResilientTech. <a href="experience/data-analyst.html">Sheet 5</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Study and certificates</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>2018 – 2021</td><td>Trento</td><td>MSc Computer Science, University of Trento. Machine learning, deep learning, big data, fog and cloud computing, data mining.</td></tr>
+              <tr><td>Nov 2024</td><td>CNCF</td><td>KCNA, Kubernetes and Cloud Native Associate</td></tr>
+              <tr><td>Mar 2024</td><td>SUSE</td><td>Technical Sales Specialist, SUSE Rancher</td></tr>
+              <tr><td>Aug 2023</td><td>Siena</td><td>Italian A2, <a href="https://online.unistrasi.it/cils/attestati/20230720/431413_20230720_SINGOLO.pdf" target="_blank" rel="noopener">Università per Stranieri di Siena ↗</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Languages</h3>
+        <p>English (C1) and Italian (A2).</p>
+      </section>
+
+      <!-- ================= STA 5 · CONTACT ================= -->
+      <section class="station" id="sta-5" aria-labelledby="c-h">
+        <span class="sta-tag label">Sta 5 · Contact</span>
+        <h2 id="c-h" class="label" style="font-size:11px;margin-bottom:1rem">Write to me</h2>
+        <a class="contact-big" href="mailto:abhishekp.cnair@gmail.com">abhishekp.cnair@gmail.com</a>
+        <p style="margin-top:1.25rem">The best things to send me are platform problems: Kubeflow, observability, or data on Kubernetes. I reply in English or Italian.</p>
+        <ul class="contact-list">
+          <li><span class="label">Code</span><br><a href="https://github.com/abhishekpcnair" target="_blank" rel="noopener">github.com/abhishekpcnair ↗</a></li>
+          <li><span class="label">Code, older</span><br><a href="https://gitlab.com/abhishekp.cnair" target="_blank" rel="noopener">gitlab.com/abhishekp.cnair ↗</a></li>
+          <li><span class="label">Work history</span><br><a href="https://www.linkedin.com/in/abhishek-payezhi-chegattil" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        </ul>
+      </section>
+
+      <footer class="titleblock-wrap">
+        <div class="titleblock">
+          <div class="big">Abhishek Payezhi Chegattil</div>
+          <div><span class="label">Drawn by</span>AI &amp; Data Engineer</div>
+          <div><span class="label">Yard</span>Torino, IT</div>
+          <div><span class="label">Sheet</span>1 of 5</div>
+          <div><span class="label">Rev</span><span class="mono">2026-12-10</span></div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="keys" data-keys aria-labelledby="keys-h">
+    <h2 id="keys-h" class="label">Keyboard</h2>
+    <table>
+      <tbody>
+        <tr><td><kbd>0</kbd>–<kbd>5</kbd></td><td>Go to a station</td></tr>
+        <tr><td><kbd>t</kbd></td><td>Day or night</td></tr>
+        <tr><td><kbd>x</kbd></td><td>Crosshair on or off</td></tr>
+        <tr><td><kbd>s</kbd></td><td>Replay the Keelson sync</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This list</td></tr>
+      </tbody>
+    </table>
+    <form method="dialog"><button class="theme-btn" type="submit">Close</button></form>
+  </dialog>
+
+  <script src="script.js"></script>
 </body>
-</html> 
+</html>

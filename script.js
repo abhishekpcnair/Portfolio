@@ -1,780 +1,489 @@
-// Portfolio Website JavaScript
-document.addEventListener('DOMContentLoaded', function() {
-    // Mobile Navigation
-    const hamburger = document.querySelector('.hamburger');
-    const navMenu = document.querySelector('.nav-menu');
+/* Drawing-sheet behaviour. No dependencies. */
+(function () {
+  'use strict';
 
-    if (hamburger && navMenu) {
-        hamburger.addEventListener('click', function() {
-            hamburger.classList.toggle('active');
-            navMenu.classList.toggle('active');
-        });
+  var root = document.documentElement;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, text) {
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function pad4(n) { n = Math.max(0, Math.round(n)); return ('0000' + n).slice(-4); }
 
-        // Close mobile menu when clicking on a link
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', function() {
-                hamburger.classList.remove('active');
-                navMenu.classList.remove('active');
-            });
-        });
-    }
+  /* ---------------- theme ---------------- */
+  var themeBtns = $$('[data-theme-toggle]');
+  function paintThemeBtns() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    themeBtns.forEach(function (b) { b.textContent = dark ? 'Day' : 'Night'; b.setAttribute('aria-label', dark ? 'Switch to day theme' : 'Switch to night theme'); });
+  }
+  function toggleTheme() {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    paintThemeBtns();
+  }
+  themeBtns.forEach(function (b) { b.addEventListener('click', toggleTheme); });
+  paintThemeBtns();
 
-    // Smooth Scrolling for Navigation Links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            
-            if (target) {
-                const offsetTop = target.offsetTop - 80; // Account for fixed navbar
-                window.scrollTo({
-                    top: offsetTop,
-                    behavior: 'smooth'
-                });
-            }
-        });
+  /* ---------------- drafting crosshair ---------------- */
+  var xhH = $('.xh-h'), xhV = $('.xh-v'), cx = $('[data-x]'), cy = $('[data-y]');
+  var xhOn = fine && !reduced && localStorage.getItem('xh') !== 'off';
+  function setXh(on) { xhOn = on; root.classList.toggle('xh-on', on); localStorage.setItem('xh', on ? 'on' : 'off'); }
+  if (fine && xhH) {
+    root.classList.toggle('xh-on', xhOn);
+    var raf = 0, mx = 0, my = 0;
+    document.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        xhH.style.transform = 'translateY(' + my + 'px)';
+        xhV.style.transform = 'translateX(' + mx + 'px)';
+        if (cx) { cx.textContent = 'X ' + pad4(mx + scrollX); cy.textContent = 'Y ' + pad4(my + scrollY); }
+      });
+    }, { passive: true });
+    xhH.style.top = '0'; xhV.style.left = '0';
+  }
+
+  /* ---------------- stations: current + progress hull ---------------- */
+  var stations = $$('.station');
+  var navLinks = $$('.stations a');
+  var phFill = $('.ph-fill');
+  var phSta = $$('.ph-sta line');
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, scrollY / max) : 0;
+    if (phFill) phFill.setAttribute('width', (p * 160).toFixed(1));
+    var current = 0;
+    stations.forEach(function (s, i) { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = i; });
+    navLinks.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    phSta.forEach(function (l, i) { l.classList.toggle('on', i <= current); });
+  }
+  if (stations.length) {
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+  }
+
+  /* ---------------- STA 1: Keelson render ---------------- */
+  // From charts/keelson/modules/*.yaml (name, wave, defaultEnabled, dependsOn, namespace).
+  var MODULES = [
+    { n: 'cert-manager', w: -100, ns: 'cert-manager', d: [], core: true },
+    { n: 'cert-manager-kubeflow', w: -90, ns: 'cert-manager', d: ['cert-manager'], core: true },
+    { n: 'istio-crds', w: -80, ns: 'istio-system', d: [], core: true },
+    { n: 'istio-namespace', w: -80, ns: 'istio-system', d: [], core: true },
+    { n: 'kubeflow-namespace', w: -80, ns: 'kubeflow', d: [], core: true },
+    { n: 'istio', w: -70, ns: 'istio-system', d: ['istio-crds', 'istio-namespace', 'kubeflow-namespace'], core: true },
+    { n: 'dex', w: -60, ns: 'auth', d: ['istio'], core: true },
+    { n: 'oauth2-proxy', w: -60, ns: 'oauth2-proxy', d: ['istio'], core: true },
+    { n: 'kubeflow-istio-resources', w: -50, ns: 'kubeflow', d: ['istio', 'kubeflow-namespace'], core: true },
+    { n: 'kubeflow-roles', w: -50, ns: 'kubeflow', d: [], core: true },
+    { n: 'dashboard', w: 0, ns: 'kubeflow', d: ['cert-manager-kubeflow', 'istio', 'kubeflow-namespace', 'kubeflow-roles', 'kubeflow-istio-resources', 'oauth2-proxy'], core: true },
+    { n: 'pipelines', w: 20, ns: 'kubeflow', d: ['dashboard', 'cert-manager-kubeflow', 'istio', 'kubeflow-istio-resources', 'kubeflow-namespace', 'kubeflow-roles'], on: true },
+    { n: 'workspaces', w: 20, ns: 'kubeflow-workspaces', d: ['cert-manager-kubeflow', 'istio', 'kubeflow-istio-resources', 'kubeflow-roles', 'dashboard'], on: true },
+    { n: 'workspace-kinds', w: 25, ns: 'kubeflow-workspaces', d: ['workspaces'], on: true },
+    { n: 'cluster-local-gateway', w: 29, ns: 'istio-system', d: ['istio'], on: false },
+    { n: 'knative-serving', w: 30, ns: 'knative-serving', d: ['istio', 'cert-manager-kubeflow', 'kubeflow-istio-resources', 'cluster-local-gateway'], on: false },
+    { n: 'katib', w: 40, ns: 'kubeflow', d: ['dashboard', 'cert-manager-kubeflow'], on: false },
+    { n: 'kserve', w: 40, ns: 'kserve', d: ['knative-serving', 'cluster-local-gateway', 'cert-manager-kubeflow'], on: false },
+    { n: 'model-catalog', w: 40, ns: 'kubeflow', d: ['kubeflow-namespace', 'istio'], on: false },
+    { n: 'model-registry', w: 40, ns: 'kubeflow-user-example-com', d: ['dashboard', 'istio', 'kubeflow-istio-resources', 'oauth2-proxy'], on: false },
+    { n: 'trainer', w: 40, ns: 'kubeflow-system', d: ['kubeflow-namespace', 'istio'], on: false },
+    { n: 'kserve-ui', w: 45, ns: 'kserve', d: ['kserve', 'dashboard'], on: false }
+  ];
+  var byName = {};
+  MODULES.forEach(function (m) { byName[m.n] = m; m.enabled = m.core ? true : m.on; });
+
+  var yamlBox = $('[data-yaml]'), appsBox = $('[data-apps]'), errBox = $('[data-error]');
+  var countBox = $('[data-app-count]'), syncBtn = $('[data-sync]');
+  var lastRendered = {};
+  var syncTimer = null;
+
+  function band(w) {
+    if (w < 0) return 'Platform · waves −100 to −50';
+    if (w === 0) return 'Dashboard · wave 0';
+    if (w < 30) return 'Apps · waves 20 to 29';
+    return 'Opt-in add-ons · waves 30+';
+  }
+
+  function buildYaml() {
+    if (!yamlBox) return;
+    var html = '';
+    html += '<span class="k">upstream:</span>\n';
+    html += '  <span class="k">manifestsRef:</span> <span class="s">"26.10.0"</span>   <span class="c"># pinned</span>\n';
+    html += '<span class="k">platform:</span> <span class="s">kind</span>\n';
+    html += '<span class="c"># core, always on: cert-manager, istio, dex,</span>\n';
+    html += '<span class="c"># oauth2-proxy, dashboard and their roles</span>\n';
+    html += '<span class="k">modules:</span>';
+    var pre = document.createElement('div');
+    pre.innerHTML = html;
+    yamlBox.appendChild(pre);
+    var fs = document.createElement('fieldset');
+    var lg = document.createElement('legend');
+    lg.className = 'sr-only'; lg.textContent = 'Modules';
+    fs.appendChild(lg);
+    MODULES.filter(function (m) { return !m.core; }).forEach(function (m) {
+      var label = document.createElement('label');
+      var pad = new Array(Math.max(1, 23 - m.n.length)).join(' ');
+      label.innerHTML = '  <span class="k">' + m.n + ':</span>' + pad + '{ <span class="k">enabled:</span> ';
+      var input = document.createElement('input');
+      input.type = 'checkbox'; input.checked = m.enabled; input.value = m.n;
+      input.setAttribute('aria-label', m.n + ' enabled');
+      var flag = document.createElement('span');
+      flag.className = 'flag';
+      flag.textContent = m.enabled ? 'true' : 'false';
+      label.appendChild(input); label.appendChild(flag);
+      label.appendChild(document.createTextNode(' }'));
+      input.addEventListener('change', function () {
+        m.enabled = input.checked;
+        flag.textContent = input.checked ? 'true' : 'false';
+        render(true);
+      });
+      fs.appendChild(label);
     });
+    yamlBox.appendChild(fs);
+  }
 
-    // Active Navigation Link Highlighting
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.nav-link');
-
-    function updateActiveNavLink() {
-        let current = '';
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop - 100;
-            if (window.scrollY >= sectionTop) {
-                current = section.getAttribute('id');
-            }
-        });
-
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${current}`) {
-                link.classList.add('active');
-            }
-        });
-    }
-
-    window.addEventListener('scroll', updateActiveNavLink);
-
-    // Contact Form Handling
-    const contactForm = document.getElementById('contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(contactForm);
-            const data = {
-                name: formData.get('name'),
-                email: formData.get('email'),
-                subject: formData.get('subject'),
-                message: formData.get('message')
-            };
-
-            // Show loading state
-            const submitButton = contactForm.querySelector('button[type="submit"]');
-            const originalText = submitButton.textContent;
-            submitButton.textContent = 'Sending...';
-            submitButton.disabled = true;
-
-            // Simulate form submission (replace with actual implementation)
-            setTimeout(() => {
-                alert('Thank you for your message! I\'ll get back to you soon.');
-                contactForm.reset();
-                submitButton.textContent = originalText;
-                submitButton.disabled = false;
-            }, 1500);
-
-            // In a real implementation, you would send this data to your backend
-            console.log('Form submission:', data);
-        });
-    }
-
-    // Animate elements on scroll
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const observer = new IntersectionObserver(function(entries) {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in');
-            }
-        });
-    }, observerOptions);
-
-    // Observe elements for animation
-    document.querySelectorAll('.timeline-item, .project-card, .skill-category, .stat').forEach(el => {
-        observer.observe(el);
-    });
-
-    // LinkedIn Posts Integration
-    loadLinkedInPosts();
-
-    // Medium Articles Integration
-    loadMediumArticles();
-
-    // Dev.to Articles Integration
-    loadDevToArticles();
-
-    // Parallax Effects
-    initParallaxEffects();
-
-    // Theme Toggle
-    initThemeToggle();
-
-    // Type writer effect for hero subtitle
-    typeWriterEffect();
-});
-
-// LinkedIn Posts Loading Function
-async function loadLinkedInPosts() {
-    const linkedinContainer = document.getElementById('linkedin-posts');
-    
-    try {
-        // Placeholder for LinkedIn posts - in real implementation, you would use LinkedIn API
-        // Note: LinkedIn API requires authentication and has limitations for personal profiles
-        
-        // Simulated LinkedIn posts data
-        const mockPosts = [
-            {
-                content: "🚀 Excited to share my latest work on Kubernetes orchestration for data pipelines! The combination of cloud-native technologies and efficient data processing continues to amaze me. #Kubernetes #DataEngineering #CloudNative",
-                date: "2024-01-15",
-                likes: 45,
-                comments: 8
-            },
-            {
-                content: "Just completed deploying a Large Language Model using BentoML and VLLM. The performance improvements are incredible! RAG implementation for technical documentation is game-changing. #LLM #MachineLearning #AI",
-                date: "2024-01-10",
-                likes: 67,
-                comments: 12
-            },
-            {
-                content: "Loving the new features in Apache Spark 3.5! The improved performance for data lake operations is exactly what we needed for our EU projects. #ApacheSpark #BigData #DataEngineering",
-                date: "2024-01-05",
-                likes: 34,
-                comments: 6
-            }
-        ];
-
-        // Clear loading state
-        linkedinContainer.innerHTML = '';
-
-        // Render mock posts
-        mockPosts.forEach(post => {
-            const postElement = createPostElement(post, 'linkedin');
-            linkedinContainer.appendChild(postElement);
-        });
-
-        // Add note about live integration
-        const note = document.createElement('div');
-        note.className = 'integration-note';
-        note.innerHTML = '<p><small><em>Note: Live LinkedIn integration requires API authentication. Contact me for the latest updates!</em></small></p>';
-        linkedinContainer.appendChild(note);
-
-    } catch (error) {
-        console.error('Error loading LinkedIn posts:', error);
-        linkedinContainer.innerHTML = '<div class="error-message">Unable to load LinkedIn posts at the moment.</div>';
-    }
-}
-
-// Medium Articles Loading Function with RSS Feed Support
-async function loadMediumArticles() {
-    const mediumContainer = document.getElementById('medium-articles');
-    
-    try {
-        // Try to load from Medium RSS feed
-        // Replace 'yourusername' with actual Medium username
-        const rssUrl = 'https://medium.com/feed/@yourusername';
-        const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-        
-        try {
-            const response = await fetch(proxyUrl);
-            const data = await response.json();
-            
-            if (data.status === 'ok' && data.items && data.items.length > 0) {
-                // Clear loading state
-                mediumContainer.innerHTML = '';
-                
-                // Render actual articles (limit to 3)
-                data.items.slice(0, 3).forEach(item => {
-                    const article = {
-                        title: item.title,
-                        excerpt: item.description.replace(/<[^>]*>/g, '').substring(0, 150) + '...',
-                        date: item.pubDate,
-                        readTime: Math.ceil(item.description.split(' ').length / 200) + ' min read',
-                        url: item.link
-                    };
-                    const articleElement = createArticleElement(article);
-                    mediumContainer.appendChild(articleElement);
-                });
-                
-                const note = document.createElement('div');
-                note.className = 'integration-note';
-                note.innerHTML = '<p><small><em>Latest articles from Medium RSS feed</em></small></p>';
-                mediumContainer.appendChild(note);
-                return;
-            }
-        } catch (rssError) {
-            console.warn('RSS feed not available, using mock data');
+  function render(animateNew) {
+    if (!appsBox) return;
+    stopSync();
+    // engine rule: an enabled module whose dependency is disabled fails the render
+    var error = null;
+    MODULES.slice().sort(function (a, b) { return a.n < b.n ? -1 : 1; }).some(function (m) {
+      if (!m.enabled) return false;
+      return m.d.some(function (dep) {
+        if (byName[dep] && !byName[dep].enabled) {
+          error = 'Error: execution error at (keelson/templates/applications.yaml): module ' + m.n + ' depends on ' + dep + ', which is disabled';
+          return true;
         }
-        
-        // Fallback to mock data
-        const mockArticles = [
-            {
-                title: "Building Scalable Data Pipelines with Kubernetes and Apache Spark",
-                excerpt: "A comprehensive guide to deploying and managing data processing workloads in cloud-native environments...",
-                date: "2024-01-12",
-                readTime: "8 min read",
-                url: "#"
-            },
-            {
-                title: "Implementing MLOps with BentoML and Kubernetes",
-                excerpt: "How to streamline machine learning deployment using modern DevOps practices and container orchestration...",
-                date: "2024-01-08",
-                readTime: "12 min read",
-                url: "#"
-            },
-            {
-                title: "Optimizing Data Lake Performance with Trino and MinIO",
-                excerpt: "Best practices for query optimization and storage management in distributed data architectures...",
-                date: "2024-01-03",
-                readTime: "10 min read",
-                url: "#"
-            }
-        ];
-
-        // Clear loading state
-        mediumContainer.innerHTML = '';
-
-        // Render mock articles
-        mockArticles.forEach(article => {
-            const articleElement = createArticleElement(article);
-            mediumContainer.appendChild(articleElement);
-        });
-
-        // Add note about integration
-        const note = document.createElement('div');
-        note.className = 'integration-note';
-        note.innerHTML = '<p><small><em>Note: Connect Medium RSS feed by updating the username in script.js</em></small></p>';
-        mediumContainer.appendChild(note);
-
-    } catch (error) {
-        console.error('Error loading Medium articles:', error);
-        mediumContainer.innerHTML = '<div class="error-message">Unable to load Medium articles at the moment.</div>';
+        return false;
+      });
+    });
+    appsBox.innerHTML = '';
+    if (error) {
+      errBox.textContent = error;
+      errBox.hidden = false;
+      countBox.textContent = '0';
+      syncBtn.disabled = true;
+      appsBox.innerHTML = '<li><span class="w"></span><span class="n">helm template failed, nothing rendered</span></li>';
+      return;
     }
-}
+    errBox.hidden = true;
+    syncBtn.disabled = false;
+    var on = MODULES.filter(function (m) { return m.enabled; }).sort(function (a, b) { return a.w - b.w || (a.n < b.n ? -1 : 1); });
+    var lastBand = '';
+    var seen = {};
+    on.forEach(function (m) {
+      var b = band(m.w);
+      if (b !== lastBand) {
+        var h = document.createElement('li');
+        h.innerHTML = '<span class="band" data-band="' + b + '">' + b + '</span>';
+        h.style.display = 'block'; h.style.padding = '0';
+        appsBox.appendChild(h);
+        lastBand = b;
+      }
+      var li = document.createElement('li');
+      li.dataset.wave = m.w;
+      if (!m.core && !m.on) li.classList.add('optin');
+      if (animateNew && !lastRendered[m.n]) li.classList.add('new');
+      li.innerHTML = '<span class="w">' + m.w + '</span><span class="n">' + m.n + '</span><span class="ns">' + m.ns + '</span><span class="st" aria-hidden="true"></span>';
+      appsBox.appendChild(li);
+      seen[m.n] = true;
+    });
+    lastRendered = seen;
+    countBox.textContent = on.length;
+  }
 
-// Create Post Element for LinkedIn
-function createPostElement(post, platform) {
-    const postDiv = document.createElement('div');
-    postDiv.className = 'post-item';
-    
-    const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-        });
-    };
+  function stopSync() {
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    if (syncBtn) syncBtn.textContent = '▶ Replay sync waves';
+  }
 
-    postDiv.innerHTML = `
-        <div class="post-content">
-            <p>${post.content}</p>
-        </div>
-        <div class="post-meta">
-            <span class="post-date">${formatDate(post.date)}</span>
-            <div class="post-stats">
-                <span><i class="fas fa-heart"></i> ${post.likes}</span>
-                <span><i class="fas fa-comment"></i> ${post.comments}</span>
-            </div>
-        </div>
-    `;
+  function replaySync() {
+    if (!appsBox || syncBtn.disabled) return;
+    stopSync();
+    var rows = $$('li[data-wave]', appsBox);
+    var waves = [];
+    rows.forEach(function (r) { r.dataset.s = 'wait'; var w = +r.dataset.wave; if (waves.indexOf(w) < 0) waves.push(w); });
+    waves.sort(function (a, b) { return a - b; });
+    if (reduced) { rows.forEach(function (r) { r.dataset.s = 'ok'; }); return; }
+    syncBtn.textContent = '■ Syncing…';
+    var i = 0;
+    (function step() {
+      if (i > 0) rows.filter(function (r) { return +r.dataset.wave === waves[i - 1]; }).forEach(function (r) { r.dataset.s = 'ok'; });
+      if (i >= waves.length) { syncBtn.textContent = '▶ Replay sync waves'; syncTimer = null; return; }
+      var cur = rows.filter(function (r) { return +r.dataset.wave === waves[i]; });
+      cur.forEach(function (r) { r.dataset.s = 'sync'; });
+      if (cur[0]) { var top = cur[0].offsetTop - appsBox.offsetTop; if (top < appsBox.scrollTop || top > appsBox.scrollTop + appsBox.clientHeight - 30) appsBox.scrollTop = top - 40; }
+      i++;
+      syncTimer = setTimeout(step, 520);
+    })();
+  }
 
-    return postDiv;
-}
+  if (yamlBox) {
+    buildYaml();
+    render(false);
+    syncBtn.addEventListener('click', function () { if (syncTimer) stopSync(); else replaySync(); });
+  }
 
-// Create Article Element for Medium
-function createArticleElement(article) {
-    const articleDiv = document.createElement('div');
-    articleDiv.className = 'article-item';
-    
-    const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-        });
-    };
-
-    articleDiv.innerHTML = `
-        <div class="article-content">
-            <h4><a href="${article.url}" target="_blank">${article.title}</a></h4>
-            <p class="article-excerpt">${article.excerpt}</p>
-        </div>
-        <div class="article-meta">
-            <span class="article-date">${formatDate(article.date)}</span>
-            <span class="article-read-time">${article.readTime}</span>
-        </div>
-    `;
-
-    return articleDiv;
-}
-
-// Typewriter Effect for Hero Subtitle
-function typeWriterEffect() {
-    const subtitle = document.querySelector('.hero-subtitle');
-    if (!subtitle) return;
-
-    const text = subtitle.textContent;
-    const titles = [
-        'Data Engineer & Kubernetes Specialist',
-        'Cloud-Native Solutions Architect',
-        'AI/ML Engineer',
-        'Big Data Processing Expert'
+  /* ---------------- STA 1: release strip ---------------- */
+  var relSvg = $('[data-releases]');
+  if (relSvg) {
+    var start = Date.UTC(2026, 10, 21), end = Date.UTC(2026, 11, 10), day = 864e5;
+    var X0 = 20, X1 = 980, AY = 78;
+    var x = function (d) { return X0 + (d - start) / (end - start) * (X1 - X0); };
+    var D = function (m, dd) { return Date.UTC(2026, m - 1, dd); };
+    var events = [
+      { t: D(11, 22), l: ['design doc'], kind: 'start', a: 'start', row: 0 },
+      { t: D(11, 27), l: ['v0.1.0-alpha.1'], a: 'start', row: 0 },
+      { t: D(12, 1), l: ['v0.1.0', 'v0.2.0', 'v0.3.0', 'v0.4.0'], a: 'end', row: 0 },
+      { t: D(12, 2), l: ['v0.4.1'], a: 'start', row: 0 },
+      { t: D(12, 7), l: ['v0.4.2 · launch'], a: 'end', row: 1 },
+      { t: D(12, 8), l: ['v0.5.0 pending'], kind: 'pending', a: 'start', row: 0 }
     ];
-    
-    let titleIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-    
-    function type() {
-        const currentTitle = titles[titleIndex];
-        
-        if (isDeleting) {
-            subtitle.textContent = currentTitle.substring(0, charIndex - 1);
-            charIndex--;
+    relSvg.appendChild(svg('line', { class: 'axis', x1: X0, y1: AY, x2: X1, y2: AY }));
+    for (var t = start; t <= end; t += day) {
+      var dte = new Date(t), dd = dte.getUTCDate();
+      var major = dd === 1 || dd % 5 === 0;
+      relSvg.appendChild(svg('line', { class: 'tick', x1: x(t), y1: AY, x2: x(t), y2: AY + (major ? 7 : 3) }));
+      if (major) relSvg.appendChild(svg('text', { class: 'd', x: x(t), y: AY + 20, 'text-anchor': 'middle' }, (dd === 1 || t === start ? ['NOV', 'DEC'][dte.getUTCMonth() - 10] + ' ' : '') + dd));
+    }
+    events.forEach(function (e, i) {
+      var ex = x(e.t);
+      var r = svg('circle', { cx: ex, cy: AY, r: 4.5, class: 'rel' + (e.kind === 'pending' ? ' pending' : '') + (e.kind === 'start' ? ' start' : '') });
+      relSvg.appendChild(r);
+      var right = e.a === 'end';
+      if (e.row) relSvg.appendChild(svg('line', { class: 'tick', x1: ex, y1: AY - 5, x2: ex, y2: AY - 8 - e.row * 13 }));
+      e.l.forEach(function (lbl, j) {
+        relSvg.appendChild(svg('text', {
+          x: ex + (right ? -8 : 8), y: AY - 10 - (j + (e.row || 0)) * 13,
+          'text-anchor': right ? 'end' : 'start',
+          class: e.kind === 'pending' ? 'p' : ''
+        }, lbl));
+      });
+    });
+  }
+
+  /* ---------------- STA 2: before / after plan ---------------- */
+  var PLAN = {
+    clusters: { k: 'Source', t: 'Hundreds of clusters', b: 'Virtual clusters on bare metal and on hyperscalers such as AWS and GCP. Telemetry from all of them had to land in one place where analysts could use it.', v: 'kept' },
+    prometheus: { k: 'Collect', t: 'Prometheus', b: 'Collects metrics on each cluster. It stayed in both designs. Prometheus rules also drop series nobody needs for analysis.', v: 'kept' },
+    querier: { k: 'Thanos', t: 'Querier', b: 'Thanos keeps its data in MinIO in TSDB format, and the querier was the only way to read it. Analysts could not reach the data with anything else.', v: 'cut' },
+    gateway: { k: 'Thanos', t: 'Store gateway', b: 'Indexes the blocks in MinIO and holds that index in memory. When data in MinIO was deleted, the gateway crashed and had to reindex.', v: 'cut' },
+    compactor: { k: 'Thanos', t: 'Compactor', b: 'Supposed to own retention. It failed often, MinIO filled up, and we had to add lifecycle rules on the bucket, which took retention away from the compactor.', v: 'cut' },
+    remote: { k: 'Thanos', t: 'Remote read', b: 'Thanos had to keep the address of every remote cluster it collected from. With hundreds of clusters, keeping that list current was a job of its own.', v: 'cut' },
+    cratedb: { k: 'Store', t: 'CrateDB', b: 'A time-series database you query with SQL. Two highly available services replaced five. Because the data sits in a database, pipelines can manage it with SQL.', v: 'added' },
+    minio: {
+      k: 'Store', t: 'MinIO',
+      b: { before: 'Object storage for the Thanos TSDB blocks. When the compactor failed, this is what filled up.', after: 'Now the data lake and cold storage. Scheduled Kubeflow pipelines zip old telemetry and move it here.' },
+      v: 'changed role'
+    },
+    grafana: { k: 'Use', t: 'Grafana', b: 'Dashboards for live monitoring of production workloads, with Keycloak for single sign-on.', v: 'kept' },
+    kubeflow: { k: 'Use', t: 'Kubeflow, via DeployKF', b: 'Vanilla Kubeflow was unstable, and Charmed Kubeflow’s Juju did not fit our CI/CD, so we used DeployKF. After the change, scheduled pipelines archive data, watch storage and build views for the data science teams. DeployKF stopped at Kubeflow 1.8, which is part of why Keelson exists.', v: 'kept' },
+    trino: { k: 'Use', t: 'Trino', b: 'SQL over the MinIO data lake. The weak part was the Hive metastore: its last chart release was in 2021, it has no RBAC, and it carries JVM overhead.', v: 'kept' }
+  };
+  var plan = $('[data-plan]');
+  if (plan) {
+    var pk = $('[data-panel-kicker]'), pt = $('[data-panel-title]'), pb = $('[data-panel-body]'), pv = $('[data-panel-verdict]');
+    var selected = null;
+    var state = function () { return plan.getAttribute('data-state'); };
+    function paintPlan() {
+      var s = state();
+      $$('[data-only="before"]', plan).forEach(function (n) { n.classList.toggle('removed', s === 'after'); });
+      $$('[data-only="after"]', plan).forEach(function (n) { n.classList.toggle('added', s === 'after'); });
+      var crate = $('[data-group="crate"]', plan);
+      crate.hidden = s !== 'after';
+      $('[data-group="thanos"]', plan).classList.toggle('gone', s === 'after');
+      $('[data-minio-sub]', plan).textContent = s === 'after' ? 'data lake · cold storage' : 'TSDB blocks';
+      if (selected) show(selected);
+    }
+    function show(id) {
+      var d = PLAN[id]; if (!d) return;
+      selected = id;
+      $$('.node', plan).forEach(function (n) { n.setAttribute('aria-pressed', n.dataset.node === id ? 'true' : 'false'); });
+      var s = state();
+      pk.textContent = d.k;
+      pt.textContent = d.t;
+      pb.textContent = typeof d.b === 'string' ? d.b : d.b[s];
+      var v = d.v;
+      if (s === 'before' && v === 'cut') v = 'removed in the redesign';
+      if (s === 'before' && v === 'added') v = 'not there yet';
+      if (v === 'cut') v = 'removed';
+      pv.textContent = '→ ' + v;
+      pv.className = 'verdict ' + (/removed|cut/.test(v) ? 'cut' : 'kept');
+    }
+    $$('.node', plan).forEach(function (n) {
+      n.setAttribute('aria-pressed', 'false');
+      n.addEventListener('click', function () { show(n.dataset.node); });
+    });
+    $$('input[name="arch"]').forEach(function (r) {
+      r.addEventListener('change', function () { plan.setAttribute('data-state', r.value); paintPlan(); });
+    });
+    paintPlan();
+  }
+
+  /* ---------------- STA 3: ledger, filters and stack thread ---------------- */
+  var ledger = $('[data-ledger]');
+  if (ledger) {
+    var rows = $$('tbody tr', ledger);
+    var counts = {};
+    rows.forEach(function (r) {
+      r._stack = r.dataset.stack.split('|');
+      r._stack.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; });
+    });
+    var terms = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+    var filterBox = $('[data-filters]');
+    var countLabel = $('[data-ledger-count]');
+    var active = null;
+
+    var clearLi = document.createElement('li');
+    var clearBtn = document.createElement('button');
+    clearBtn.type = 'button'; clearBtn.className = 'chip clear'; clearBtn.textContent = 'Clear'; clearBtn.hidden = true;
+    clearBtn.addEventListener('click', function () { setFilter(null, true); });
+
+    var chips = terms.map(function (t) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip';
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = t + '<sup>' + counts[t] + '</sup>';
+      b.dataset.term = t;
+      b.addEventListener('click', function () { setFilter(active === t ? null : t, true); });
+      li.appendChild(b); filterBox.appendChild(li);
+      return b;
+    });
+    clearLi.appendChild(clearBtn); filterBox.appendChild(clearLi);
+
+    // thread drawing: eras left to right, oldest first
+    var ERAS = [
+      { id: 'bangalore', name: 'Bangalore', yr: '2017–20' },
+      { id: 'trento', name: 'Trento', yr: '2018–21' },
+      { id: 'rome', name: 'Rome', yr: '2020–21' },
+      { id: 'torino', name: 'Torino', yr: '2022–' },
+      { id: 'oss', name: 'Open source', yr: '2025–' }
+    ];
+    var thread = $('[data-thread]');
+    var chron = rows.slice().reverse();
+    var dots = [];
+    if (thread) {
+      var total = chron.length, X0t = 20, X1t = 980, DY = 86;
+      var slot = (X1t - X0t) / (total + ERAS.length - 1);
+      var xi = X0t + slot / 2;
+      ERAS.forEach(function (era) {
+        var members = chron.filter(function (r) { return r.dataset.era === era.id; });
+        var ex0 = xi - slot / 2;
+        members.forEach(function (r) {
+          var c = svg('circle', { class: 'dot', cx: xi.toFixed(1), cy: DY, r: 5.5 });
+          c.style.cursor = 'pointer';
+          c.addEventListener('click', function () { flashRow(r); });
+          var title = svg('title', {}, r.querySelector('.sector').textContent + ': ' + r.cells[2].textContent);
+          c.appendChild(title);
+          thread.appendChild(c);
+          dots.push({ el: c, row: r, x: xi });
+          xi += slot;
+        });
+        var ex1 = xi - slot / 2;
+        thread.appendChild(svg('line', { class: 'era-line', x1: ex0 + 4, y1: 118, x2: ex1 - 4, y2: 118 }));
+        thread.appendChild(svg('text', { class: 'era-name', x: ex0 + 4, y: 134 }, era.name));
+        thread.appendChild(svg('text', { class: 'era-yr', x: ex0 + 4, y: 147 }, era.yr));
+        xi += slot;
+      });
+      var rope = svg('path', { class: 'rope', pathLength: 1, d: '' });
+      var ropeLabel = svg('text', { class: 'rope-label', x: 0, y: 0 }, '');
+      thread.appendChild(rope); thread.appendChild(ropeLabel);
+      thread._rope = rope; thread._label = ropeLabel;
+    }
+
+    function flashRow(r) {
+      r.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      r.classList.add('flash');
+      setTimeout(function () { r.classList.remove('flash'); }, 1400);
+    }
+
+    function paintStackCells() {
+      rows.forEach(function (r) {
+        r.querySelector('.stack').innerHTML = r._stack.map(function (s) {
+          return s === active ? '<mark>' + s + '</mark>' : s;
+        }).join(', ');
+      });
+    }
+
+    function setFilter(term, push) {
+      active = term;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.term === term ? 'true' : 'false'); });
+      clearBtn.hidden = !term;
+      var n = 0;
+      rows.forEach(function (r) {
+        var hit = !term || r._stack.indexOf(term) >= 0;
+        r.classList.toggle('dim', !hit);
+        if (hit) n++;
+      });
+      countLabel.textContent = term ? n + ' of ' + rows.length + ' use ' + term : rows.length + ' entries';
+      paintStackCells();
+      if (thread) {
+        var pts = [];
+        dots.forEach(function (d) {
+          var hit = term && d.row._stack.indexOf(term) >= 0;
+          d.el.classList.toggle('hit', !!hit);
+          d.el.classList.toggle('miss', !!term && !hit);
+          if (hit) pts.push(d.x);
+        });
+        var rope = thread._rope, lab = thread._label;
+        rope.classList.remove('go');
+        if (pts.length > 1) {
+          var dpath = 'M' + pts[0].toFixed(1) + ',86';
+          for (var i = 1; i < pts.length; i++) {
+            var a = pts[i - 1], b = pts[i], h = Math.min(70, 14 + (b - a) * 0.22);
+            dpath += ' Q' + ((a + b) / 2).toFixed(1) + ',' + (86 - h * 2).toFixed(1) + ' ' + b.toFixed(1) + ',86';
+          }
+          rope.setAttribute('d', dpath);
+          void rope.getBoundingClientRect();
+          rope.classList.add('go');
         } else {
-            subtitle.textContent = currentTitle.substring(0, charIndex + 1);
-            charIndex++;
+          rope.setAttribute('d', '');
         }
-        
-        let typeSpeed = isDeleting ? 50 : 100;
-        
-        if (!isDeleting && charIndex === currentTitle.length) {
-            typeSpeed = 2000; // Pause at end
-            isDeleting = true;
-        } else if (isDeleting && charIndex === 0) {
-            isDeleting = false;
-            titleIndex = (titleIndex + 1) % titles.length;
-            typeSpeed = 500; // Pause before starting new title
-        }
-        
-        setTimeout(type, typeSpeed);
+        lab.textContent = term ? term + (pts.length > 1 ? ' · ' + pts.length + ' places' : pts.length === 1 ? ' · 1 place' : '') : 'Pick a technology below';
+        lab.setAttribute('x', term && pts.length ? Math.min(pts[0], 820) : 20);
+        lab.setAttribute('y', 14);
+      }
+      if (push) {
+        var url = new URL(location.href);
+        if (term) url.searchParams.set('stack', term); else url.searchParams.delete('stack');
+        history.replaceState(null, '', url);
+      }
     }
-    
-    // Start the typewriter effect after a short delay
-    setTimeout(type, 1000);
-}
 
-// Skills Animation
-function animateSkillBars() {
-    const skillBars = document.querySelectorAll('.skill-bar');
-    skillBars.forEach(bar => {
-        const percentage = bar.dataset.percentage;
-        bar.style.width = percentage + '%';
-    });
-}
+    var initial = new URL(location.href).searchParams.get('stack');
+    setFilter(initial && counts[initial] ? initial : null, false);
+  }
 
-// Add CSS for blog posts and articles
-const additionalCSS = `
-.post-item, .article-item {
-    padding: 1rem;
-    border-bottom: 1px solid var(--gray-200);
-    transition: background-color 0.3s ease;
-}
-
-.post-item:hover, .article-item:hover {
-    background-color: var(--gray-100);
-}
-
-.post-item:last-child, .article-item:last-child {
-    border-bottom: none;
-}
-
-.post-content p, .article-content p {
-    margin-bottom: 0.5rem;
-    line-height: 1.6;
-    color: var(--gray-700);
-}
-
-.article-content h4 {
-    margin-bottom: 0.5rem;
-}
-
-.article-content h4 a {
-    color: var(--gray-800);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.article-content h4 a:hover {
-    color: var(--primary-blue);
-}
-
-.article-excerpt {
-    font-size: 0.9rem;
-    color: var(--gray-600);
-}
-
-.post-meta, .article-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-    color: var(--gray-500);
-    margin-top: 0.5rem;
-}
-
-.post-stats {
-    display: flex;
-    gap: 1rem;
-}
-
-.post-stats span {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.integration-note {
-    padding: 1rem;
-    background-color: var(--light-blue);
-    border-radius: var(--radius-md);
-    margin-top: 1rem;
-    text-align: center;
-}
-
-.error-message {
-    padding: 2rem;
-    text-align: center;
-    color: var(--gray-500);
-    font-style: italic;
-}
-
-.article-tags {
-    margin: 0.5rem 0;
-}
-
-.tag {
-    background: var(--primary-blue);
-    color: var(--white);
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    margin-right: 0.25rem;
-    display: inline-block;
-}
-
-@media (max-width: 768px) {
-    .post-meta, .article-meta {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
+  /* ---------------- keyboard ---------------- */
+  var keys = $('[data-keys]');
+  var helpBtn = $('[data-help]');
+  function openKeys() { if (keys && keys.showModal && !keys.open) keys.showModal(); }
+  if (helpBtn) helpBtn.addEventListener('click', openKeys);
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+    if (keys && keys.open) return;
+    if (/^[0-5]$/.test(e.key) && $('#sta-' + e.key)) {
+      location.hash = '#sta-' + e.key;
+    } else if (e.key === 't') {
+      toggleTheme();
+    } else if (e.key === 'x' && fine) {
+      setXh(!xhOn);
+    } else if (e.key === 's' && syncBtn) {
+      $('#sta-1').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      replaySync();
+    } else if (e.key === '?') {
+      openKeys();
     }
-}
-`;
-
-// Add the additional CSS to the document
-const style = document.createElement('style');
-style.textContent = additionalCSS;
-document.head.appendChild(style);
-
-// Performance optimization: Lazy load images
-document.addEventListener('DOMContentLoaded', function() {
-    const images = document.querySelectorAll('img[data-src]');
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.classList.remove('lazy');
-                imageObserver.unobserve(img);
-            }
-        });
-    });
-
-    images.forEach(img => imageObserver.observe(img));
-});
-
-// Add smooth reveal animation for sections
-window.addEventListener('scroll', () => {
-    const reveals = document.querySelectorAll('.reveal');
-    
-    reveals.forEach(reveal => {
-        const windowHeight = window.innerHeight;
-        const revealTop = reveal.getBoundingClientRect().top;
-        const revealPoint = 150;
-        
-        if (revealTop < windowHeight - revealPoint) {
-            reveal.classList.add('active');
-        }
-    });
-});
-
-// Console greeting for developers
-console.log(`
-🚀 Welcome to Abhishek's Portfolio!
-👨‍💻 Data Engineer & Kubernetes Specialist
-🔧 Built with vanilla HTML, CSS, and JavaScript
-📧 Contact: abhishekp.cnair@gmail.com
-🌐 LinkedIn: linkedin.com/in/abhishek-payezhi-chegattil
-`)
-
-// Dev.to Articles Loading Function
-async function loadDevToArticles() {
-    const devtoContainer = document.getElementById('devto-articles');
-    
-    try {
-        // Try to load from Dev.to API
-        // Replace 'yourusername' with actual Dev.to username
-        const username = 'yourusername';
-        const apiUrl = `https://dev.to/api/articles?username=${username}&per_page=3`;
-        
-        try {
-            const response = await fetch(apiUrl);
-            const articles = await response.json();
-            
-            if (articles && articles.length > 0) {
-                // Clear loading state
-                devtoContainer.innerHTML = '';
-                
-                // Render actual articles
-                articles.forEach(item => {
-                    const article = {
-                        title: item.title,
-                        excerpt: item.description || (item.body_markdown ? item.body_markdown.substring(0, 150) + '...' : 'Read more on Dev.to'),
-                        date: item.published_at,
-                        readTime: `${item.reading_time_minutes || 5} min read`,
-                        url: item.url,
-                        tags: item.tag_list || []
-                    };
-                    const articleElement = createDevToArticleElement(article);
-                    devtoContainer.appendChild(articleElement);
-                });
-                
-                const note = document.createElement('div');
-                note.className = 'integration-note';
-                note.innerHTML = '<p><small><em>Latest articles from Dev.to API</em></small></p>';
-                devtoContainer.appendChild(note);
-                return;
-            }
-        } catch (apiError) {
-            console.warn('Dev.to API not available, using mock data');
-        }
-        
-        // Fallback to mock data
-        const mockArticles = [
-            {
-                title: "Kubernetes Best Practices for Data Engineers",
-                excerpt: "Essential patterns and practices for running data workloads efficiently in Kubernetes clusters...",
-                date: "2024-01-15",
-                readTime: "7 min read",
-                url: "#",
-                tags: ['kubernetes', 'dataengineering', 'devops']
-            },
-            {
-                title: "Setting up Grafana Monitoring for Production Data Pipelines",
-                excerpt: "Complete guide to monitoring your data pipelines with Grafana dashboards and alerting...",
-                date: "2024-01-10",
-                readTime: "10 min read",
-                url: "#",
-                tags: ['grafana', 'monitoring', 'datapipelines']
-            },
-            {
-                title: "Deploying LLMs with BentoML: A Practical Guide",
-                excerpt: "Step-by-step tutorial on deploying Large Language Models in production using BentoML...",
-                date: "2024-01-05",
-                readTime: "12 min read",
-                url: "#",
-                tags: ['llm', 'bentoml', 'machinelearning']
-            }
-        ];
-
-        // Clear loading state
-        devtoContainer.innerHTML = '';
-
-        // Render mock articles
-        mockArticles.forEach(article => {
-            const articleElement = createDevToArticleElement(article);
-            devtoContainer.appendChild(articleElement);
-        });
-
-        // Add note about integration
-        const note = document.createElement('div');
-        note.className = 'integration-note';
-        note.innerHTML = '<p><small><em>Note: Connect Dev.to API by updating the username in script.js</em></small></p>';
-        devtoContainer.appendChild(note);
-
-    } catch (error) {
-        console.error('Error loading Dev.to articles:', error);
-        devtoContainer.innerHTML = '<div class="error-message">Unable to load Dev.to articles at the moment.</div>';
-    }
-}
-
-// Create Dev.to Article Element
-function createDevToArticleElement(article) {
-    const articleDiv = document.createElement('div');
-    articleDiv.className = 'article-item';
-    
-    const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-        });
-    };
-
-    const tagsHtml = article.tags && article.tags.length > 0 
-        ? `<div class="article-tags">${article.tags.slice(0, 3).map(tag => `<span class="tag">#${tag}</span>`).join('')}</div>`
-        : '';
-
-    articleDiv.innerHTML = `
-        <div class="article-content">
-            <h4><a href="${article.url}" target="_blank">${article.title}</a></h4>
-            <p class="article-excerpt">${article.excerpt}</p>
-            ${tagsHtml}
-        </div>
-        <div class="article-meta">
-            <span class="article-date">${formatDate(article.date)}</span>
-            <span class="article-read-time">${article.readTime}</span>
-        </div>
-    `;
-
-    return articleDiv;
-}
-
-// Parallax Effects Initialization
-function initParallaxEffects() {
-    // Parallax scrolling for hero section
-    window.addEventListener('scroll', () => {
-        const scrolled = window.pageYOffset;
-        const parallaxElements = document.querySelectorAll('.hero, .about::before, .projects::before');
-        
-        parallaxElements.forEach((element, index) => {
-            const speed = 0.5 + (index * 0.1); // Different speeds for different elements
-            element.style.transform = `translateY(${scrolled * speed}px)`;
-        });
-    });
-
-    // Floating elements animation
-    const floatingElements = document.querySelectorAll('.kubernetes-badge, .profile-img');
-    floatingElements.forEach(element => {
-        let position = 0;
-        setInterval(() => {
-            position += 0.02;
-            element.style.transform = `translateY(${Math.sin(position) * 5}px)`;
-        }, 50);
-    });
-
-    // Smooth reveal animations on scroll
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
-    };
-
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-
-    // Observe elements for reveal animation
-    document.querySelectorAll('.section-title, .timeline-item, .project-card, .skill-category').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-        revealObserver.observe(el);
-    });
-}
-
-// Theme Toggle Functionality
-function initThemeToggle() {
-    const themeToggle = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    const body = document.body;
-    const navbar = document.querySelector('.navbar');
-    
-    function updateNavbarBackground() {
-        if (!navbar) return; // Guard clause if navbar not found
-        
-        const currentTheme = body.getAttribute('data-theme') || 'light';
-        
-        if (window.scrollY > 50) {
-            if (currentTheme === 'dark') {
-                navbar.style.background = 'rgba(13, 17, 23, 0.98)';
-                navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.3)';
-            } else {
-                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
-                navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
-            }
-        } else {
-            if (currentTheme === 'dark') {
-                navbar.style.background = 'rgba(13, 17, 23, 0.95)';
-            } else {
-                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
-            }
-            navbar.style.boxShadow = 'none';
-        }
-    }
-    
-    // Check for saved theme or default to light
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    setTheme(savedTheme);
-    
-    // Theme toggle event listener
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = body.getAttribute('data-theme') || 'light';
-        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        setTheme(newTheme);
-        localStorage.setItem('theme', newTheme);
-        
-        // Add animation to the button
-        themeToggle.style.transform = 'rotate(360deg)';
-        setTimeout(() => {
-            themeToggle.style.transform = 'rotate(0deg)';
-        }, 300);
-    });
-    
-    function setTheme(theme) {
-        body.setAttribute('data-theme', theme);
-        
-        // Update icon
-        if (theme === 'dark') {
-            themeIcon.className = 'fas fa-sun';
-        } else {
-            themeIcon.className = 'fas fa-moon';
-        }
-        
-        // Update navbar background immediately
-        updateNavbarBackground();
-        
-        // Update meta theme-color for mobile browsers
-        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-        if (metaThemeColor) {
-            metaThemeColor.setAttribute('content', theme === 'dark' ? '#0d1117' : '#326ce5');
-        } else {
-            // Create meta tag if it doesn't exist
-            const meta = document.createElement('meta');
-            meta.name = 'theme-color';
-            meta.content = theme === 'dark' ? '#0d1117' : '#326ce5';
-            document.head.appendChild(meta);
-        }
-    }
-    
-    // Listen for system theme changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    mediaQuery.addListener((e) => {
-        if (!localStorage.getItem('theme')) {
-            setTheme(e.matches ? 'dark' : 'light');
-        }
-    });
-} 
+  });
+})();

@@ -1,295 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Professional AI and Data Engineer - Abhishek Payezhi Chegattil</title>
-    
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N2LRH3L3P3"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-N2LRH3L3P3');
-    </script>
-    
-    <link rel="stylesheet" href="../styles.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        .experience-hero {
-            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
-            color: white;
-            padding: 4rem 0;
-            margin-top: 70px;
-        }
-        .experience-content {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-        .back-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--primary-blue);
-            text-decoration: none;
-            margin-bottom: 2rem;
-            font-weight: 500;
-            transition: color 0.3s ease;
-        }
-        .back-button:hover {
-            color: var(--dark-blue);
-        }
-        .project-highlight {
-            background: var(--light-blue);
-            padding: 1.5rem;
-            border-radius: var(--radius-lg);
-            margin: 1.5rem 0;
-            border-left: 4px solid var(--primary-blue);
-        }
-        .project-highlight h4 {
-            color: var(--primary-blue);
-            margin-bottom: 0.5rem;
-        }
-        .achievement {
-            background: var(--success-green);
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: var(--radius-md);
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: inline-block;
-            margin: 0.25rem 0.5rem 0.25rem 0;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI & Data Engineer, Torino · Abhishek Payezhi Chegattil</title>
+  <meta name="description" content="Projects as an AI and data engineer at an engineering consultancy in Torino since 2022.">
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-N2LRH3L3P3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-N2LRH3L3P3');
+  </script>
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <a href="../index.html" style="text-decoration: none; color: inherit;">
-                    <span class="logo-text">Abhishek PC</span>
-                    <span class="beta-label">BETA</span>
-                </a>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="../index.html#home" class="nav-link">Home</a></li>
-                <li><a href="../index.html#about" class="nav-link">About</a></li>
-                <li><a href="../index.html#experience" class="nav-link">Experience</a></li>
-                <li><a href="../index.html#projects" class="nav-link">Projects</a></li>
-                <li><a href="../index.html#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <div class="nav-actions">
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-                    <i class="fas fa-moon" id="theme-icon"></i>
-                </button>
-            </div>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="xh xh-h" aria-hidden="true"></div>
+  <div class="xh xh-v" aria-hidden="true"></div>
+  <div class="sheet">
+    <aside class="rail">
+      <div class="rail-inner">
+        <a class="mark" href="../index.html">A.P.C.</a>
+        <nav aria-label="Sheets">
+          <ol class="stations">
+            <li><a href="../index.html"><span class="label">Sht 1</span>General arrangement</a></li>
+            <li><a href="current-role.html" aria-current="page"><span class="label">Sht 2</span>Torino, 2022–</a></li>
+            <li><a href="observability-design.html"><span class="label">Sht 3</span>Taking Thanos out</a></li>
+            <li><a href="research-intern.html"><span class="label">Sht 4</span>CNR, Rome</a></li>
+            <li><a href="data-analyst.html"><span class="label">Sht 5</span>Bangalore</a></li>
+          </ol>
+        </nav>
+        <div class="rail-tools"><button class="theme-btn" type="button" data-theme-toggle>Night</button></div>
+        <p class="coords label" aria-hidden="true"><span data-x>X 0000</span> <span data-y>Y 0000</span></p>
+      </div>
+    </aside>
+    <main id="main">
+      <article class="doc">
+        <header class="doc-head">
+          <a class="back" href="../index.html#sta-4">← Record</a>
+          <h1>AI &amp; Data Engineer</h1>
+          <div class="meta"><span class="label">Engineering consultancy</span><span class="label">Torino, Italy</span><span class="label">Sep 2022 – now</span></div>
+        </header>
+        <div class="doc-body">
+
+          <p>I work on EU client projects of every size, from a two-week proof of concept to platforms that run for years. My part is usually the data side: getting data out of where it is stuck, into a store people can query, and onto dashboards or models. I also help with proposals and staffing, and I write the documentation.</p>
+          <p>Clients are named by sector only.</p>
+
+          <h2>Projects</h2>
+
+          <div class="proj">
+            <span class="label">Telecom · 2023–24</span>
+            <h3>Multi-cluster observability platform</h3>
+            <p>Telemetry from hundreds of clusters, on bare metal and on hyperscalers, collected into one platform where data scientists could use it. We started on Prometheus and Thanos, then replaced Thanos with CrateDB. The platform also carries Kubeflow (through DeployKF), a MinIO and Trino data lake, and ArgoCD.</p>
+            <p><a href="observability-design.html">The design and its trade-offs are on sheet 3 →</a></p>
+            <p class="stack-line">Prometheus, CrateDB, Grafana, Keycloak, Kubeflow, MinIO, Trino, PostgreSQL, ArgoCD, Istio, Kiali</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Offshore</span>
+            <h3>Production monitoring for vessels</h3>
+            <p>Grafana dashboards that show critical data from production lines on ships, behind Keycloak single sign-on. I led a team of four engineers of different seniority.</p>
+            <p class="stack-line">Grafana, Keycloak, PostgreSQL</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Space</span>
+            <h3>A platform for engineers' data tools</h3>
+            <p>Dask, Spark and Zeppelin in one place for the client's engineers, deployed on Kubernetes.</p>
+            <p class="stack-line">Kubernetes, Spark, Dask, Zeppelin</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Appliances</span>
+            <h3>LLM serving and a RAG chatbot</h3>
+            <p>Served a large language model with BentoML and vLLM, and built a chatbot with retrieval that answers questions about the technical specifications of home appliances.</p>
+            <p class="stack-line">BentoML, vLLM, LangChain, Python</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Rail</span>
+            <h3>A data SDK</h3>
+            <p>A Python SDK that reads data from MinIO and Trino, so the client's teams don't each write their own access code.</p>
+            <p class="stack-line">Python, MinIO, Trino</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Grid operator</span>
+            <h3>ETL into the warehouse</h3>
+            <p>A pipeline that moves data from source systems into the warehouse, and a web app where people can read the ETL logs.</p>
+            <p class="stack-line">Django, PostgreSQL, DynamoDB, SQLAlchemy, AWS EC2</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Energy</span>
+            <h3>Data out of archived PDFs</h3>
+            <p>Extracted data from archived PDF documents with AWS Textract and showed it in a web app.</p>
+            <p class="stack-line">AWS Textract, Flask, Jinja</p>
+          </div>
+
+          <div class="proj">
+            <span class="label">Energy</span>
+            <h3>Parallelising an algorithm</h3>
+            <p>Worked with the client's engineers to speed up a computational algorithm with multiprocessing and threads.</p>
+            <p class="stack-line">Python</p>
+          </div>
+
         </div>
-    </nav>
-
-    <!-- Experience Hero -->
-    <section class="experience-hero">
-        <div class="container">
-            <h1>Professional AI and Data Engineer</h1>
-            <h2 style="margin: 0; font-weight: normal; opacity: 0.9;">Engineering Consultancy</h2>
-            <p style="margin: 1rem 0 0 0; opacity: 0.8;">September 2022 - Present | Torino, Italy</p>
+      </article>
+      <footer class="titleblock-wrap">
+        <div class="titleblock">
+          <div class="big">AI &amp; Data Engineer</div>
+          <div><span class="label">Drawn by</span>A. Payezhi Chegattil</div>
+          <div><span class="label">Yard</span>Torino, IT</div>
+          <div><span class="label">Sheet</span>2 of 5</div>
+          <div><span class="label">Rev</span><span class="mono">2026-12-10</span></div>
         </div>
-    </section>
-
-    <!-- Experience Content -->
-    <section class="experience-content">
-        <a href="../index.html#experience" class="back-button">
-            <i class="fas fa-arrow-left"></i>
-            Back to Experience Timeline
-        </a>
-
-        <h2>Role Overview</h2>
-        <p>
-            As a Professional AI and Data Engineer at a leading engineering consultancy, I specialize in developing 
-            cutting-edge data solutions for large-scale European Union projects. My work spans from traditional 
-            data engineering to advanced AI implementations, with a strong focus on cloud-native architectures 
-            and Kubernetes orchestration.
-        </p>
-
-        <h3>Key Responsibilities</h3>
-        <ul>
-            <li><strong>Project Leadership:</strong> Actively participate in resource allocation, and technical documentation for projects ranging from small-scale implementations to enterprise-level EU initiatives</li>
-            <li><strong>System Architecture:</strong> Design and implement scalable data processing architectures using cloud-native technologies and microservices patterns</li>
-            <li><strong>Team Management:</strong> Lead cross-functional engineering teams, providing technical guidance and ensuring project delivery within scope and timeline</li>
-            <li><strong>AI/ML Deployment:</strong> Deploy and manage Large Language Models (LLM) and custom machine learning solutions in production environments</li>
-            <li><strong>DevOps & Infrastructure:</strong> Manage Kubernetes clusters, implement CI/CD pipelines, and ensure high availability of data processing systems</li>
-        </ul>
-
-        <h3>Major Projects</h3>
-
-        
-        <div class="project-highlight">
-            <h4><i class="fas fa-network-wired"></i> Multi-Cluster Observability Platform</h4>
-            <p><strong>Client:</strong> Major Telecommunications Company</p>
-            <p><strong>Challenge:</strong> Design, deployment, and maintenance of an observability architecture for hundreds of distributed clusters across bare metal and hyperscalers (AWS, GCP, etc.), enabling predictive analytics and ML workflows.</p>
-            <p><strong>Solution:</strong> Built a scalable observability platform with Prometheus for telemetry collection, Grafana for real-time dashboards, and CrateDB for simplified long-term telemetry storage. Integrated Keycloak with Grafana for SSO and added Kubeflow (DeployKF distribution) for machine learning workflows. Designed and implemented a data lake architecture with MinIO, PostgreSQL, and Trino to support future analytics use cases. Used ArgoCD for CI/CD automation.</p>
-            <p><strong>Technologies:</strong> Prometheus, CrateDB, Grafana, Keycloak (SSO), Kubeflow (DeployKF), MinIO, PostgreSQL, Trino, ArgoCD, Istio, Kiali</p>
-            <div class="achievement">Led team of 4 engineers through design and production rollout</div>
-            <div class="achievement">24/7 real-time monitoring of production workloads</div>
-            <div class="achievement">Migrated from Thanos to CrateDB, reducing operational complexity</div>
-            <div class="achievement">Enabled ML and data science workflows on top of collected telemetry</div>
-            <div style="margin-top: 1rem;">
-                <a href="observability-design.html" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-                    <i class="fas fa-arrow-right"></i>
-                    View Design Architecture & Tradeoffs
-                </a>
-            </div>
-        </div>
-         <div class="project-highlight">
-            <h4><i class="fas fa-oil-well"></i> Energy Sector Data Recovery System</h4>
-            <!-- <p><strong>Client:</strong> Major Energy Corporation</p> -->
-            <p><strong>Challenge:</strong> Recover and process critical data from thousands of archived PDF documents containing historical operational data.</p>
-            <p><strong>Solution:</strong> Implemented AWS Textract for automated document processing, developed a Flask-based web application for data visualization and search.</p>
-            <p><strong>Technologies:</strong> AWS Textract, Flask, Jinja2, Python, Document Processing</p>
-            <div class="achievement">Recovered 15+ years of historical data</div>
-            <div class="achievement">95% accuracy in data extraction</div>
-        </div>
-
-
-        <div class="project-highlight">
-            <h4><i class="fas fa-ship"></i> Maritime Production Monitoring System</h4>
-            <p><strong>Challenge:</strong> Create real-time monitoring dashboards for production lines on offshore vessels with secure authentication.</p>
-            <p><strong>Solution:</strong> Integrated Keycloak with Grafana for SSO authentication, designed comprehensive monitoring dashboards for critical production metrics.</p>
-            <p><strong>Technologies:</strong> Grafana, Keycloak, PostgreSQL, SSO, Real-time Analytics</p>
-            <div class="achievement">Led team of 4 engineers</div>
-            <div class="achievement">24/7 production monitoring</div>
-            <!-- <div class="achievement">Zero security incidents</div> -->
-        </div>
-
-        <div class="project-highlight">
-            <h4><i class="fas fa-satellite"></i> Digital Twin Platform</h4>
-            <p><strong>Challenge:</strong> Build a unified platform for engineers to utilize various big data tools including Dask, Spark, and Zeppelin.</p>
-            <p><strong>Solution:</strong> Designed and deployed a comprehensive data engineering platform using Kubernetes orchestration for scalable resource management.</p>
-            <p><strong>Technologies:</strong> Kubernetes, Apache Spark, Dask, Zeppelin, Container Orchestration</p>
-        </div>
-
-        <div class="project-highlight">
-            <h4><i class="fas fa-bolt"></i> Energy Grid ETL Pipeline</h4>
-            <!-- <p><strong>Client:</strong> National Energy Transmission Company</p> -->
-            <p><strong>Challenge:</strong> Create robust ETL pipelines to synchronize massive energy grid data to data warehouse with comprehensive monitoring.</p>
-            <p><strong>Solution:</strong> Built scalable ETL infrastructure with Django-based monitoring dashboard and comprehensive logging system.</p>
-            <p><strong>Technologies:</strong> Django, PostgreSQL, DynamoDB, SQLAlchemy, AWS EC2, ETL Pipelines</p>
-            <div class="achievement">Processes 10M+ records daily</div>
-        </div>
-
-        <div class="project-highlight">
-            <h4><i class="fas fa-robot"></i> AI-Powered Technical Documentation Assistant</h4>
-            <p><strong>Client:</strong> Home Appliance AI Initiative</p>
-            <p><strong>Challenge:</strong> Deploy Large Language Models to create an intelligent chatbot for technical specification queries.</p>
-            <p><strong>Solution:</strong> Deployed RAG (Retrieval-Augmented Generation) system using BentoML for LLM deployment and Langchain for document processing.</p>
-            <p><strong>Technologies:</strong> BentoML, Langchain, LLM, VLLM, RAG, Vector Databases</p>
-            <div class="achievement">Handles 1000+ queries/day</div>
-            <div class="achievement">85% user satisfaction</div>
-            <div class="achievement">50% reduction in support tickets</div>
-        </div>
-
-        <div class="project-highlight">
-            <h4><i class="fas fa-train"></i> Railway Data SDK Development</h4>
-            <p><strong>Client:</strong> International Rail Technology Company</p>
-            <p><strong>Challenge:</strong> Create a unified SDK for accessing distributed data stored across MinIO and Trino systems.</p>
-            <p><strong>Solution:</strong> Developed a custom Python SDK with optimized query patterns and caching mechanisms for efficient data retrieval.</p>
-            <p><strong>Technologies:</strong> Python SDK, MinIO, Trino, Data Access Layer, Caching</p>
-            <div class="achievement">60% faster data access</div>
-            <div class="achievement">Developer-friendly API</div>
-        </div>
-
-        
-        <h3>Technologies & Tools</h3>
-        <div class="timeline-tech" style="margin-top: 1rem;">
-            <span class="tech-tag">Grafana</span>
-            <span class="tech-tag">PySpark</span>
-            <span class="tech-tag">Kubernetes</span>
-            <span class="tech-tag">BentoML</span>
-            <span class="tech-tag">VLLM</span>
-            <span class="tech-tag">Langchain</span>
-            <span class="tech-tag">DataLake</span>
-            <span class="tech-tag">Prometheus</span>
-            <span class="tech-tag">AWS Textract</span>
-            <span class="tech-tag">Keycloak</span>
-            <span class="tech-tag">PostgreSQL</span>
-            <span class="tech-tag">MinIO</span>
-            <span class="tech-tag">Trino</span>
-            <span class="tech-tag">Django</span>
-            <span class="tech-tag">Flask</span>
-        </div>
-
-        <h3>Impact & Results</h3>
-        <p>
-            Through these diverse projects, I've contributed to digital transformation initiatives across multiple 
-            industries including energy, maritime, aerospace, and transportation. My work has consistently delivered 
-            measurable improvements in operational efficiency, data accessibility, and system reliability.
-        </p>
-
-        <div style="text-align: center; margin-top: 3rem;">
-            <a href="../index.html#contact" class="btn-primary">
-                <i class="fas fa-envelope"></i>
-                Get In Touch
-            </a>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <p>&copy; 2024 Abhishek Payezhi Chegattil. All rights reserved.</p>
-                <div class="footer-links">
-                    <a href="../index.html#home">Home</a>
-                    <a href="../index.html#about">About</a>
-                    <a href="../index.html#experience">Experience</a>
-                    <a href="../index.html#contact">Contact</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // Theme Toggle Functionality for Experience Page
-        function initThemeToggle() {
-            const themeToggle = document.getElementById('theme-toggle');
-            const themeIcon = document.getElementById('theme-icon');
-            const body = document.body;
-            
-            // Check for saved theme or default to light
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            setTheme(savedTheme);
-            
-            // Theme toggle event listener
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = body.getAttribute('data-theme') || 'light';
-                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-                setTheme(newTheme);
-                localStorage.setItem('theme', newTheme);
-                
-                // Add animation to the button
-                themeToggle.style.transform = 'rotate(360deg)';
-                setTimeout(() => {
-                    themeToggle.style.transform = 'rotate(0deg)';
-                }, 300);
-            });
-            
-            function setTheme(theme) {
-                body.setAttribute('data-theme', theme);
-                
-                // Update icon
-                if (theme === 'dark') {
-                    themeIcon.className = 'fas fa-sun';
-                } else {
-                    themeIcon.className = 'fas fa-moon';
-                }
-            }
-        }
-        
-        // Initialize theme toggle when page loads
-        document.addEventListener('DOMContentLoaded', initThemeToggle);
-    </script>
+      </footer>
+    </main>
+  </div>
+  <script src="../script.js"></script>
 </body>
-</html> 
+</html>
