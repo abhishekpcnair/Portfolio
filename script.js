@@ -54,16 +54,19 @@
   /* ---------------- stations: current + progress hull ---------------- */
   var stations = $$('.station');
   var navLinks = $$('.stations a');
-  var phFill = $('.ph-fill');
-  var phSta = $$('.ph-sta line');
+  var pdFill = $('.pd-fill'), pdArrow = $('.pd-arrow'), pdText = $('.pd-text');
   function onScroll() {
     var max = document.documentElement.scrollHeight - innerHeight;
     var p = max > 0 ? Math.min(1, scrollY / max) : 0;
-    if (phFill) phFill.setAttribute('width', (p * 160).toFixed(1));
+    if (pdFill) {
+      var x = 4 + p * 152;
+      pdFill.setAttribute('x2', x.toFixed(1));
+      pdArrow.setAttribute('d', 'M' + x.toFixed(1) + ',18 l-6,-3 v6 z');
+      pdText.textContent = Math.round(p * 100) + '%';
+    }
     var current = 0;
     stations.forEach(function (s, i) { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = i; });
     navLinks.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    phSta.forEach(function (l, i) { l.classList.toggle('on', i <= current); });
   }
   if (stations.length) {
     addEventListener('scroll', onScroll, { passive: true });
@@ -366,7 +369,8 @@
       { id: 'trento', name: 'Trento', yr: '2018–21' },
       { id: 'rome', name: 'Rome', yr: '2020–21' },
       { id: 'torino', name: 'Torino', yr: '2022–' },
-      { id: 'oss', name: 'Open source', yr: '2025–' }
+      { id: 'oss', name: 'Open source', yr: '2025–' },
+      { id: 'xtel', name: 'XTEL', yr: 'now' }
     ];
     var thread = $('[data-thread]');
     var chron = rows.slice().reverse();
@@ -463,6 +467,43 @@
     setFilter(initial && counts[initial] ? initial : null, false);
   }
 
+  /* ---------------- XTEL: delivery flow ---------------- */
+  var flowBox = $('[data-flow]');
+  if (flowBox) {
+    var STEPS = [
+      { k: 'Build', t: 'A change merged to the main branch builds the service image once. Every later step works with that exact image, so what was tested is what ships.' },
+      { k: 'Promote', t: 'The same image is copied to the container registry in each region where customers run, so every installation pulls it from close by.' },
+      { k: 'Pin', t: 'The new version is written into one release manifest: the single place that says which version of each component belongs to a release.' },
+      { k: 'Deploy', t: 'Helm deploys the release to each customer installation. Environment profiles hold only what really differs, such as hostnames and sizes, so most of every deployment is the same.' }
+    ];
+    var stepBtns = $$('[data-step]', flowBox), fk = $('[data-flow-k]', flowBox), ft = $('[data-flow-t]', flowBox), playBtn = $('[data-flow-play]', flowBox);
+    var flowTimer = null;
+    function showStep(i, mark) {
+      stepBtns.forEach(function (b, j) {
+        b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        if (mark) b.classList.toggle('done', j < i);
+      });
+      fk.textContent = (i + 1) + ' of 4 · ' + STEPS[i].k;
+      ft.textContent = STEPS[i].t;
+    }
+    stepBtns.forEach(function (b, i) {
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { stopFlow(); stepBtns.forEach(function (x) { x.classList.remove('done'); }); showStep(i, false); });
+    });
+    function stopFlow() { if (flowTimer) { clearTimeout(flowTimer); flowTimer = null; } playBtn.textContent = '▶ Play'; }
+    playBtn.addEventListener('click', function () {
+      if (flowTimer) { stopFlow(); return; }
+      var i = 0;
+      playBtn.textContent = '■ Stop';
+      (function next() {
+        showStep(i, true);
+        i++;
+        if (i < STEPS.length) flowTimer = setTimeout(next, reduced ? 1200 : 2400);
+        else { flowTimer = setTimeout(function () { stepBtns[3].classList.add('done'); stopFlow(); }, 1800); }
+      })();
+    });
+  }
+
   /* ---------------- keyboard ---------------- */
   var keys = $('[data-keys]');
   var helpBtn = $('[data-help]');
@@ -473,14 +514,14 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
     if (keys && keys.open) return;
-    if (/^[0-5]$/.test(e.key) && $('#sta-' + e.key)) {
+    if (/^[0-6]$/.test(e.key) && $('#sta-' + e.key)) {
       location.hash = '#sta-' + e.key;
     } else if (e.key === 't') {
       toggleTheme();
     } else if (e.key === 'x' && fine) {
       setXh(!xhOn);
     } else if (e.key === 's' && syncBtn) {
-      $('#sta-1').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      $('#sta-2').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       replaySync();
     } else if (e.key === '?') {
       openKeys();
